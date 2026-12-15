@@ -2,7 +2,7 @@ import type { MenuItemOptions } from 'tabby-core'
 import { browserRows } from './browserOrder'
 import type { DetectedBrowser } from './detect/types'
 import { fromAddedBrowser, Launcher } from './launch'
-import type { BrowserSelectSettings } from './settings'
+import type { BrowserPickerSettings } from './settings'
 
 /** The submenu's label, and the start of each browser entry's label ("Open in Firefox"). */
 export const OPEN_IN_LABEL = 'Open in'
@@ -49,7 +49,7 @@ export function uniqueLabels (names: readonly string[]): string[] {
  * `browserRows()` without hidden browsers. Added browsers without a program
  * are not in `settings` to begin with.
  */
-function listedLaunchers (settings: BrowserSelectSettings, detected: readonly DetectedBrowser[]): Launcher[] {
+function listedLaunchers (settings: BrowserPickerSettings, detected: readonly DetectedBrowser[]): Launcher[] {
     return browserRows(settings.browsers, detected, settings.detection.enabled).flatMap((row): Launcher[] => {
         if (row.kind === 'added') {
             return [fromAddedBrowser(row.browser, row.index)]
@@ -75,7 +75,7 @@ function listedLaunchers (settings: BrowserSelectSettings, detected: readonly De
  */
 export function buildOpenInItems (
     url: string,
-    settings: BrowserSelectSettings,
+    settings: BrowserPickerSettings,
     detected: readonly DetectedBrowser[],
     actions: MenuActions,
 ): MenuItemOptions[] {

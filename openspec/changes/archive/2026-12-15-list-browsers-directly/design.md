@@ -8,7 +8,7 @@ How the menu is built today:
 
 - `OpenInContextMenu.getItems()` in `src/contextMenu.ts` returns one item, **Open in**, whose submenu comes from `buildOpenInItems()` in `src/menu.ts`. Its weight is `-9`, right after Tabby's **Copy** and **Paste** (`-10`).
 - `buildOpenInItems()` lists the detected browsers that are shown, sorted by name, then the added browsers in stored order, a separator, and **Copy link**. With no browser it lists **Default browser**.
-- The config holds `browserSelect.detection.enabled`, `browserSelect.detection.hidden` (IDs) and `browserSelect.browsers` (added browsers, each `name`, `program`, `args`). Added browsers have no ID of their own. `currentSettings()` in `src/settings.ts` is the only place that handles missing or invalid values.
+- The config holds `browserPicker.detection.enabled`, `browserPicker.detection.hidden` (IDs) and `browserPicker.browsers` (added browsers, each `name`, `program`, `args`). Added browsers have no ID of their own. `currentSettings()` in `src/settings.ts` is the only place that handles missing or invalid values.
 - The settings page has two sections: the detected browsers, each with a switch, and **Your browsers**, each a card with arrow buttons.
 
 How Tabby puts a provider's items in the terminal's right-click menu. File references for master are to the Tabby repo at `4f0654da`.
@@ -67,11 +67,11 @@ The submenu holds every browser, not only the ones without a direct entry. A bro
 
 On master, top-level labels now share their IDs with every other provider's items. `Open in <name>` is unlikely to be used by anyone else. `Copy link` could be: see Risks.
 
-### 4. Store the order in `browserSelect.browsers`
+### 4. Store the order in `browserPicker.browsers`
 The stored list gets a second kind of entry. An entry with a non-empty string `detected` places the detected browser with that ID. Every other entry is an added browser, as today.
 
 ```yaml
-browserSelect:
+browserPicker:
   browsers:
     - detected: 'win:Microsoft Edge'
     - name: Firefox (work)

@@ -2,7 +2,7 @@
 
 ## 1. Stored list and browser order
 
-- [x] 1.1 In `src/settings.ts`, read `browserSelect.browsers` as a list of two kinds of entry: an added browser, or a placement of a detected browser (an entry with a non-empty string `detected`), as in design Decision 4. `currentSettings()` returns the list as typed entries and stays the only place that handles invalid values. Keep a way for the settings page to read the list as stored, including added browsers without a program.
+- [x] 1.1 In `src/settings.ts`, read `browserPicker.browsers` as a list of two kinds of entry: an added browser, or a placement of a detected browser (an entry with a non-empty string `detected`), as in design Decision 4. `currentSettings()` returns the list as typed entries and stays the only place that handles invalid values. Keep a way for the settings page to read the list as stored, including added browsers without a program.
 
   Verify: unit tests in `src/settings.spec.ts` cover:
   - a list with added browsers only reads as before
@@ -45,9 +45,9 @@
 
 ## 3. Settings page
 
-- [x] 3.1 Change `src/components/browserSelectSettingsTab.component.ts` to show one list, **Browsers**, as in design Decision 6: detected browsers as rows with their switch, added browsers as cards, each with **Move up** and **Move down**. Moving or adding first places the detected browsers that are shown and have no placement. Update the page's introduction text, which names **Open in**.
+- [x] 3.1 Change `src/components/browserPickerSettingsTab.component.ts` to show one list, **Browsers**, as in design Decision 6: detected browsers as rows with their switch, added browsers as cards, each with **Move up** and **Move down**. Moving or adding first places the detected browsers that are shown and have no placement. Update the page's introduction text, which names **Open in**.
 
-  Verify: unit tests in `src/components/browserSelectSettingsTab.component.spec.ts` cover:
+  Verify: unit tests in `src/components/browserPickerSettingsTab.component.spec.ts` cover:
   - the rows are in the order of the function of task 1.2
   - moving a detected browser up writes placements for all shown detected browsers and swaps the two entries
   - moving an added browser between two detected browsers

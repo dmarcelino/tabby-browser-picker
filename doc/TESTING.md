@@ -6,7 +6,7 @@ Unit tests (`npm test`) cover the logic with fakes. This file records what was c
 
 | Platform | Tabby | Result |
 |---|---|---|
-| macOS (Apple silicon) | v1.0.238 (xterm 5.5) | Tested on 2026-12-15, see below. All checked scenarios passed. |
+| macOS (Apple silicon) | v1.0.238 (xterm 5.5) | Tested on 2026-12-15, see below. All checked scenarios passed. After the plugin was renamed, loading, the settings page and the menu for a plain URL were checked again. |
 | Windows | v1.0.238 | Checked by hand by the maintainer. The results per scenario are not recorded in this file. |
 | Linux | v1.0.238 | **Not tested.** This includes Linux detection against real desktop entries, and Flatpak or Snap browsers. |
 | any | master (xterm 6, command-based menus) | **Not tested.** How master lays out the plugin's entries (a separator above and below them, none between them) comes from reading Tabby's source, not from running it. |
@@ -15,7 +15,7 @@ Unit tests (`npm test`) cover the logic with fakes. This file records what was c
 
 ### How it was run
 
-- The released Tabby app with its normal data folder, and this checkout linked in as `plugins/node_modules/tabby-browser-select`. Build: `npm run build`, plugin version 0.1.0. An earlier run the same day, with a separate empty data folder, gave the same results for the scenarios it covered.
+- The released Tabby app with its normal data folder, and this checkout linked into `plugins/node_modules` under the package name it had then. Build: `npm run build`, plugin version 0.1.0. An earlier run the same day, with a separate empty data folder, gave the same results for the scenarios it covered.
 - Tabby was driven by a script through its DevTools port, not by hand:
   - Hovering and right-clicking were real mouse events sent to the window (`Input.dispatchMouseEvent`).
   - The native context menu can't be operated that way. For the right-click checks, `PlatformService.popupContextMenu` was replaced to record the menu Tabby was about to show. Menu entries were then chosen by calling their `click` handler. **Nobody looked at or clicked the native menu.**
@@ -30,7 +30,7 @@ These rows were recorded with the plugin as it was then: the browsers and **Copy
 
 | Scenario (spec requirement) | Result |
 |---|---|
-| Plugin loads: `log.txt` has `browser-select plugin loaded v0.1.0` | pass |
+| Plugin loads: `log.txt` has the plugin's `plugin loaded v0.1.0` line | pass |
 | xterm exposes `_core.linkifier.currentLink` | pass |
 | Plain URL, nothing selected: `https://github.com/Eugeny/tabby/blob/master/tabby-linkifier/src/decorator.ts` gets **Open in** for the whole URL (Link under the pointer) | pass |
 | `https://en.wikipedia.org/wiki/Tabby_(cat)`: the link used is `https://en.wikipedia.org/wiki/Tabby_` (Same link as a click) | pass |
@@ -113,7 +113,7 @@ How it differs from the runs above:
 
 | Check | Result |
 |---|---|
-| The plugin loads from the separate data folder: `log.txt` has `browser-select plugin loaded v0.1.0` | pass |
+| The plugin loads from the separate data folder: `log.txt` has the plugin's `plugin loaded v0.1.0` line | pass |
 | Right-click on blank space: the menu Tabby builds has none of the plugin's entries | pass |
 | Hovered plain URL, two detected browsers, nothing stored: after **Paste** and a separator come **Open in Google Chrome**, **Open in Safari**, **Copy link**, then a separator. No separator between the three, and no **Open in** submenu (Menu contents, A group of its own) | pass |
 | Hovered OSC 8 link: the same entries, for the link's address | pass |
@@ -143,8 +143,26 @@ Not checked in Tabby for this change:
 
 Seen during the run, not caused by this change and not checked further: with the menu replaced by a recorder, the release of the right button reached xterm, and Tabby's own link handler asked to open the link (`openExternal` was called once per simulated right-click on a link, and recorded). In normal use the native menu is open at that moment. Whether a right-click on a link also opens it in normal use was not checked by hand.
 
+### Plugin renamed (change `rename-to-tabby-browser-picker`)
+
+Checked on macOS with Tabby v1.0.238 on 2026-12-15, after the rename. Windows, Linux and Tabby master were not tested for this change.
+
+How it was run: the released Tabby app with its normal data folder, this checkout linked in as `plugins/node_modules/tabby-browser-picker`, build from `npm run build`, plugin version 0.1.0. Tabby was driven by a script through its DevTools port. Hovering and right-clicking were real mouse events sent to the window. Electron's `Menu.buildFromTemplate` was replaced to record the menu Tabby was about to show. **Nobody looked at or clicked the native menu**, and no menu entry was chosen.
+
+| Scenario | Result |
+|---|---|
+| Plugin loads under the new folder name: `log.txt` has `browser-picker plugin loaded v0.1.0` | pass |
+| The settings list has **Browser Picker**, and the page it opens has that heading | pass |
+| The settings page lists the detected browsers, Google Chrome and Safari | pass |
+| Right-click on the plain URL `https://example.com/docs?a=1`, nothing selected: the menu is **Copy**, **Paste**, a separator, **Open in Google Chrome**, **Open in Safari**, **Copy link**, a separator, then Tabby's entries | pass |
+
+What was not checked:
+
+- Starting a browser, **Copy link**, added browsers, hiding and ordering. The rename changed names only, and unit tests cover these.
+- Settings stored under the new config section. Nothing was changed on the settings page, and Tabby's config had no such section after the run.
+
 ### Notes
 
 - The script's simulated hover was unreliable: xterm sometimes reported no hovered link for the same mouse position, mostly after switching tabs, and the script retried. Whether this also happens with a hand-held mouse was not checked. The README describes the related limit ("A link that has only just appeared").
 - A terminal tab that Tabby restored at start, and that had not been shown yet, had no `_core.linkifier`. A tab that is not shown can't be right-clicked, so this did not reach the plugin.
-- After the run, the test entries were removed again through the settings page. The run left an empty `browserSelect` section in Tabby's config, and the link to this checkout in Tabby's plugins folder.
+- After the run, the test entries were removed again through the settings page. The run left the plugin's section, empty, in Tabby's config, and the link to this checkout in Tabby's plugins folder.

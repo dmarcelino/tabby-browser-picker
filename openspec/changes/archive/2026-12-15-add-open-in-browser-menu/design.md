@@ -38,7 +38,7 @@ How Tabby handles links today. File references are to the Tabby repo, `master` a
 ## Decisions
 
 ### 1. A plugin, not a change to Tabby
-Ship as the `tabby-browser-select` plugin. Users get it without waiting for an upstream release, and it can be offered upstream later.
+Ship as the `tabby-browser-picker` plugin. Users get it without waiting for an upstream release, and it can be offered upstream later.
 **Alternative:** add hover tracking and the menu to `tabby-linkifier`. That would be cleaner, because it needs no private API, but it depends on upstream review and release timing. The adapter below keeps the private access small enough that switching later is cheap.
 
 ### 2. Read xterm's current link when the menu is built
@@ -55,7 +55,7 @@ Alternatives considered:
 ### 3. All private access in `src/tabbyAdapter.ts`
 That file has two exported functions: `hoveredLinkText(tab): string | null` (described here) and `loadRegistry()` (Decision 9).
 - It checks each step before using it: `frontend`, `xterm`, `_core`, `linkifier`, `currentLink`, `link.text` is a string.
-- If any step is missing, it returns `null` and logs once per session through Tabby's `LogService` (`create('browser-select')`).
+- If any step is missing, it returns `null` and logs once per session through Tabby's `LogService` (`create('browser-picker')`).
 - It never throws.
 
 The rest of the code uses only public Tabby API.
@@ -103,7 +103,7 @@ With `shell: false`, Node on Windows refuses to start `.bat`/`.cmd` files. The R
 
 ### 7. Settings
 - **Stored values:**
-  - `ConfigProvider` default: `browserSelect: { detection: { enabled: true, hidden: [] }, browsers: [] }`.
+  - `ConfigProvider` default: `browserPicker: { detection: { enabled: true, hidden: [] }, browsers: [] }`.
   - `detection.hidden` holds the IDs of hidden detected browsers (Decision 9). IDs that no longer match a detected browser are kept, so a browser that is reinstalled stays hidden.
   - Each entry in `browsers`: `{ name: string, program: string, args: string[] }`.
   - Code reads settings through `currentSettings()` (`src/settings.ts`). It drops entries with an empty `program`, and uses the program's file name when `name` is empty.
@@ -203,7 +203,7 @@ A `BrowserDetectionService` runs detection once, in the background, when the plu
 
 ## Migration Plan
 
-New plugin, nothing to migrate. To roll back, uninstall the plugin. The `browserSelect` config section can stay; Tabby ignores unknown sections. Detection results are never written to the config, so nothing goes stale there.
+New plugin, nothing to migrate. To roll back, uninstall the plugin. The `browserPicker` config section can stay; Tabby ignores unknown sections. Detection results are never written to the config, so nothing goes stale there.
 
 ## Open Questions
 

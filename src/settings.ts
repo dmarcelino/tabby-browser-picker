@@ -14,7 +14,7 @@ export interface DetectedPlacement {
 }
 
 /**
- * One entry of the stored list `browserSelect.browsers`. The order of the
+ * One entry of the stored list `browserPicker.browsers`. The order of the
  * list is the order of the browsers.
  */
 export type StoredEntry = AddedBrowser | DetectedPlacement
@@ -23,7 +23,7 @@ export function isPlacement (entry: StoredEntry): entry is DetectedPlacement {
     return 'detected' in entry
 }
 
-export interface BrowserSelectSettings {
+export interface BrowserPickerSettings {
     detection: {
         enabled: boolean
         /** IDs of detected browsers the user hid. */
@@ -33,10 +33,10 @@ export interface BrowserSelectSettings {
     browsers: StoredEntry[]
 }
 
-/** Defaults for the plugin's `browserSelect` config section (design Decision 7). */
-export class BrowserSelectConfigProvider extends ConfigProvider {
+/** Defaults for the plugin's `browserPicker` config section (design Decision 7). */
+export class BrowserPickerConfigProvider extends ConfigProvider {
     defaults = {
-        browserSelect: {
+        browserPicker: {
             detection: {
                 enabled: true,
                 hidden: [],
@@ -63,7 +63,7 @@ function strings (value: unknown): string[] {
 
 function section (config: ConfigLike): Record<string, unknown> {
     try {
-        const value = config.store?.browserSelect
+        const value = config.store?.browserPicker
         return isRecord(value) ? value : {}
     } catch {
         return {}
@@ -102,7 +102,7 @@ export function storedList (config: ConfigLike): StoredEntry[] {
  * - added browsers without a program are dropped
  * - an added browser without a name is named after its program file
  */
-export function currentSettings (config: ConfigLike): BrowserSelectSettings {
+export function currentSettings (config: ConfigLike): BrowserPickerSettings {
     const detection = section(config).detection
     const browsers = storedList(config).flatMap((entry): StoredEntry[] => {
         if (isPlacement(entry)) {

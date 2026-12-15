@@ -65,7 +65,7 @@ export default (_env, argv) => {
                 tsconfig: path.resolve(__dirname, 'tsconfig.json'),
                 jitMode: true,
             }),
-            new webpack.DefinePlugin({ __BROWSER_SELECT_VERSION__: JSON.stringify(version) }),
+            new webpack.DefinePlugin({ __BROWSER_PICKER_VERSION__: JSON.stringify(version) }),
         ],
     }
 }

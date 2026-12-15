@@ -6,7 +6,7 @@ const { version } = JSON.parse(readFileSync(new URL('./package.json', import.met
 export default defineConfig({
     // Same constant webpack defines, so the specs see the real version.
     define: {
-        __BROWSER_SELECT_VERSION__: JSON.stringify(version),
+        __BROWSER_PICKER_VERSION__: JSON.stringify(version),
     },
     test: {
         environment: 'node',

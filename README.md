@@ -1,6 +1,8 @@
-# tabby-browser-select
+# tabby-browser-picker
 
 A plugin for [Tabby](https://github.com/Eugeny/tabby), the terminal. Right-click a link in a terminal and choose which browser opens it, instead of always the system default.
+
+![The terminal context menu with an entry for each browser](doc/images/context-menu.png)
 
 - Installed browsers are detected automatically.
 - You can add your own browsers, for example one with a specific profile.
@@ -80,7 +82,7 @@ Detection can also list something that is not really a browser, such as a browse
 
 ### Settings for detection
 
-Open **Settings → Browser Select**.
+Open **Settings → Browser Picker**.
 
 - **Detect installed browsers** turns detection on or off. When it is off, the plugin does not look for browsers, and the menu lists only your own browsers and **Copy link**, or **Open in default browser** and **Copy link** if you added none. The places you gave the detected browsers are kept for when you turn it on again.
 - **Detect again** looks for browsers again, for example after installing one. It is not needed after a restart.
@@ -90,7 +92,7 @@ If something can't be read during detection, the browsers it would have provided
 
 ## The order of the browsers
 
-**Settings → Browser Select → Browsers** is one list of the detected browsers and the ones you added. The menu lists the browsers in the order of this list. The arrow buttons move a browser up or down. Changes apply to the next right-click; there is no need to restart Tabby.
+**Settings → Browser Picker → Browsers** is one list of the detected browsers and the ones you added. The menu lists the browsers in the order of this list. The arrow buttons move a browser up or down. Changes apply to the next right-click; there is no need to restart Tabby.
 
 The order matters most with more than four browsers, because only the first two then get an entry of their own.
 
@@ -106,7 +108,7 @@ The first time you move a browser or add one, the plugin stores the place of eve
 
 ## Adding your own browsers
 
-Under **Settings → Browser Select → Browsers**, **Add browser** adds an entry at the end of the list.
+Under **Settings → Browser Picker → Browsers**, **Add browser** adds an entry at the end of the list.
 
 | Field | Meaning |
 |---|---|
@@ -132,10 +134,10 @@ For a specific profile, add the browser's own profile arguments, each in its own
 
 ### In the config file
 
-The settings page writes to the `browserSelect` section of Tabby's config file. You can edit it by hand:
+The settings page writes to the `browserPicker` section of Tabby's config file. You can edit it by hand:
 
 ```yaml
-browserSelect:
+browserPicker:
   detection:
     enabled: true
     hidden:
@@ -181,19 +183,19 @@ The plugin is not published to npm yet. To load it from a checkout:
    npm run build
    ```
 
-2. Link the checkout into Tabby's user plugins folder under the name `tabby-browser-select`. Remove any installed copy of the plugin first.
+2. Link the checkout into Tabby's user plugins folder under the name `tabby-browser-picker`. Remove any installed copy of the plugin first.
 
    | System | Plugins folder | Command, run in the checkout |
    |---|---|---|
-   | macOS | `~/Library/Application Support/tabby/plugins/node_modules/` | `ln -s "$PWD" "$HOME/Library/Application Support/tabby/plugins/node_modules/tabby-browser-select"` |
-   | Linux | `~/.config/tabby/plugins/node_modules/` | `ln -s "$PWD" "$HOME/.config/tabby/plugins/node_modules/tabby-browser-select"` |
-   | Windows (PowerShell) | `%APPDATA%\tabby\plugins\node_modules\` | `New-Item -ItemType Junction -Path "$env:APPDATA\tabby\plugins\node_modules\tabby-browser-select" -Target $PWD` |
+   | macOS | `~/Library/Application Support/tabby/plugins/node_modules/` | `ln -s "$PWD" "$HOME/Library/Application Support/tabby/plugins/node_modules/tabby-browser-picker"` |
+   | Linux | `~/.config/tabby/plugins/node_modules/` | `ln -s "$PWD" "$HOME/.config/tabby/plugins/node_modules/tabby-browser-picker"` |
+   | Windows (PowerShell) | `%APPDATA%\tabby\plugins\node_modules\` | `New-Item -ItemType Junction -Path "$env:APPDATA\tabby\plugins\node_modules\tabby-browser-picker" -Target $PWD` |
 
    Create the `plugins/node_modules` folder if it does not exist.
 
 3. Restart Tabby, and again after each build.
 
-To check that it loaded, look for `browser-select plugin loaded v<version>` in `log.txt` in Tabby's data folder (the parent of the `plugins` folder above).
+To check that it loaded, look for `browser-picker plugin loaded v<version>` in `log.txt` in Tabby's data folder (the parent of the `plugins` folder above).
 
 To try it, print a link and right-click it:
 

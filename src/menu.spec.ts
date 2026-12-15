@@ -4,7 +4,7 @@ import type { DetectedBrowser } from './detect/types'
 import { buildArgs, URL_ARG } from './launch'
 import { findLink } from './linkSource'
 import { buildOpenInItems, MenuActions, uniqueLabels } from './menu'
-import type { BrowserSelectSettings } from './settings'
+import type { BrowserPickerSettings } from './settings'
 
 const URL = 'https://example.com/a'
 
@@ -12,7 +12,7 @@ function detected (id: string, name: string): DetectedBrowser {
     return { id, name, program: `/bin/${id}`, args: [URL_ARG], source: id }
 }
 
-function settings (overrides: { enabled?: boolean, hidden?: string[], browsers?: BrowserSelectSettings['browsers'] } = {}): BrowserSelectSettings {
+function settings (overrides: { enabled?: boolean, hidden?: string[], browsers?: BrowserPickerSettings['browsers'] } = {}): BrowserPickerSettings {
     return {
         detection: { enabled: overrides.enabled ?? true, hidden: overrides.hidden ?? [] },
         browsers: overrides.browsers ?? [],

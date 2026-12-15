@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core'
 import { SettingsTabProvider } from 'tabby-settings'
-import { BrowserSelectSettingsTabComponent } from './components/browserSelectSettingsTab.component'
+import { BrowserPickerSettingsTabComponent } from './components/browserPickerSettingsTab.component'
 
 /** Adds the plugin's page to Tabby's settings. */
 @Injectable()
-export class BrowserSelectSettingsTabProvider extends SettingsTabProvider {
-    id = 'browser-select'
+export class BrowserPickerSettingsTabProvider extends SettingsTabProvider {
+    id = 'browser-picker'
     icon = 'globe'
-    title = 'Browser Select'
+    title = 'Browser Picker'
 
     getComponentType (): any {
-        return BrowserSelectSettingsTabComponent
+        return BrowserPickerSettingsTabComponent
     }
 }
