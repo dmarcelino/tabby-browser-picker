@@ -12,16 +12,16 @@ When the terminal context menu is built, the plugin SHALL use the link under the
 #### Scenario: Plain URL on Windows without a selection
 - **GIVEN** Tabby runs on Windows, the right-click setting is "Context menu", and nothing is selected
 - **WHEN** the user right-clicks `https://github.com/Eugeny/tabby/blob/master/tabby-linkifier/src/decorator.ts` in the terminal output
-- **THEN** the context menu contains **Open in ›** for that whole URL
+- **THEN** the context menu contains the plugin's entries for that whole URL
 
 #### Scenario: Same link as a click
 - **WHEN** the user right-clicks `https://en.wikipedia.org/wiki/Tabby_(cat)`, which Tabby's URL pattern ends at the bracket
-- **THEN** **Open in ›** uses `https://en.wikipedia.org/wiki/Tabby_`, the same link a click would open
+- **THEN** the plugin's entries use `https://en.wikipedia.org/wiki/Tabby_`, the same link a click would open
 
 #### Scenario: Link that a program embeds in its output
 - **GIVEN** a program prints an OSC 8 hyperlink with the visible text `docs` and the address `https://example.com/docs`
 - **WHEN** the user right-clicks `docs`
-- **THEN** **Open in ›** uses `https://example.com/docs`
+- **THEN** the plugin's entries use `https://example.com/docs`
 
 #### Scenario: Link in a remote session
 - **GIVEN** the terminal shows an SSH session to another machine
@@ -34,63 +34,151 @@ When no link is under the pointer, the plugin SHALL use the current terminal sel
 #### Scenario: Selected URL, pointer elsewhere
 - **GIVEN** the selection is `https://example.com/a`
 - **WHEN** the user right-clicks blank space in the terminal
-- **THEN** the context menu contains **Open in ›** for `https://example.com/a`
+- **THEN** the context menu contains the plugin's entries for `https://example.com/a`
 
 #### Scenario: Selection is not a single URL
 - **GIVEN** the selection is `see https://example.com/a`
 - **WHEN** the user right-clicks blank space in the terminal
-- **THEN** the context menu contains no **Open in ›**
+- **THEN** the context menu contains none of the plugin's entries
 
 ### Requirement: Web links only
-The plugin SHALL offer **Open in ›** only for links whose scheme is `http` or `https`. It SHALL NOT change how Tabby handles any other link.
+The plugin SHALL add its entries to the context menu only for links whose scheme is `http` or `https`. It SHALL NOT change how Tabby handles any other link.
 
 #### Scenario: File path
 - **WHEN** the user right-clicks a file path that Tabby underlines, such as `/var/log/syslog`
-- **THEN** the context menu contains no **Open in ›**
+- **THEN** the context menu contains none of the plugin's entries
 
 #### Scenario: Other scheme
 - **WHEN** the user right-clicks an OSC 8 hyperlink whose address is `ssh://host`
-- **THEN** the context menu contains no **Open in ›**
+- **THEN** the context menu contains none of the plugin's entries
 
 ### Requirement: Menu contents
-**Open in ›** SHALL list, in this order: the detected browsers that are not hidden, sorted by name; the browsers the user added, in the order the user set; then **Copy link**. When neither list has an entry, it SHALL list **Default browser** before **Copy link**. When at least one browser is listed, it SHALL NOT list **Default browser**.
+For a link, the plugin SHALL add its entries to the context menu as one group, set apart from the other entries by separators. With one to four browsers to list, the group SHALL hold one entry per browser, labelled **Open in** and the browser's name, in the browser order, then **Copy link**. The browsers to list are the detected browsers that are not hidden and the browsers the user added. With none, the group SHALL hold **Open in default browser** and **Copy link**.
 
 #### Scenario: Detected and added browsers
-- **GIVEN** Firefox and Chrome are detected, and the user added "Firefox Dev" and then "Brave Nightly"
+- **GIVEN** the browsers to list are, in order, Chrome, Firefox, Firefox Dev and Brave Nightly, where the first two are detected and the user added the other two
 - **WHEN** the user right-clicks a link
-- **THEN** **Open in ›** lists **Chrome**, **Firefox**, **Firefox Dev**, **Brave Nightly**, **Copy link**
+- **THEN** the plugin's entries are **Open in Chrome**, **Open in Firefox**, **Open in Firefox Dev**, **Open in Brave Nightly** and **Copy link**, with no **Open in ›**
+
+#### Scenario: A group of its own
+- **GIVEN** Chrome and Firefox are the browsers to list
+- **WHEN** the user right-clicks a link
+- **THEN** the context menu has a separator above **Open in Chrome** and one below **Copy link**, and none between the plugin's entries
 
 #### Scenario: No browsers detected or added
 - **GIVEN** detection found no browsers and the user added none
 - **WHEN** the user right-clicks a link
-- **THEN** **Open in ›** lists **Default browser** and **Copy link**
+- **THEN** the plugin's entries are **Open in default browser** and **Copy link**
 
 #### Scenario: Two entries with the same name
-- **GIVEN** a detected browser and an added browser are both named "Firefox"
+- **GIVEN** two browsers to list are both named "Firefox"
 - **WHEN** the user right-clicks a link
-- **THEN** **Open in ›** lists them as **Firefox** and **Firefox (2)**
+- **THEN** the first in the browser order is listed as **Open in Firefox** and the second as **Open in Firefox (2)**
 
 #### Scenario: Only an added browser
 - **GIVEN** detection found no browsers and the user added "Firefox Dev"
 - **WHEN** the user right-clicks a link
-- **THEN** **Open in ›** lists **Firefox Dev** and **Copy link**
+- **THEN** the plugin's entries are **Open in Firefox Dev** and **Copy link**
 
 #### Scenario: Every detected browser is hidden
 - **GIVEN** Edge is the only detected browser, the user hid it, and the user added no browsers
 - **WHEN** the user right-clicks a link
-- **THEN** **Open in ›** lists **Default browser** and **Copy link**
+- **THEN** the plugin's entries are **Open in default browser** and **Copy link**
 
 #### Scenario: Added browser without a program
 - **GIVEN** no browsers are detected, and the only added browser has an empty program
 - **WHEN** the user right-clicks a link
-- **THEN** **Open in ›** lists **Default browser** and **Copy link**
+- **THEN** the plugin's entries are **Open in default browser** and **Copy link**
+
+### Requirement: More than four browsers
+With more than four browsers to list, the plugin's entries SHALL be, in this order: an entry for each of the first two browsers in the browser order; **Open in ›**, a submenu that lists every browser by name in the browser order, including the first two; and **Copy link**.
+
+#### Scenario: Five browsers
+- **GIVEN** the browsers to list are, in order, Edge, Chrome, Firefox, Brave and Vivaldi
+- **WHEN** the user right-clicks a link
+- **THEN** the plugin's entries are **Open in Edge**, **Open in Chrome**, **Open in ›** and **Copy link**
+- **AND** **Open in ›** lists **Edge**, **Chrome**, **Firefox**, **Brave** and **Vivaldi**
+
+#### Scenario: Browser chosen in the submenu
+- **GIVEN** the browsers to list are, in order, Edge, Chrome, Firefox, Brave and Vivaldi
+- **WHEN** the user chooses **Open in › Firefox** for `https://example.com/a`
+- **THEN** Firefox is started with `https://example.com/a`
+
+#### Scenario: Back to four browsers
+- **GIVEN** five browsers are listed, and all five are detected browsers
+- **WHEN** the user hides one of them on the settings page
+- **THEN** the next right-click on a link lists the remaining four directly, without **Open in ›**
+
+#### Scenario: Two entries with the same name
+- **GIVEN** more than four browsers to list, two of them named "Firefox"
+- **WHEN** the user right-clicks a link
+- **THEN** **Open in ›** lists them as **Firefox** and **Firefox (2)**, the names the direct entries would use
+
+### Requirement: Browser order
+The settings page SHALL show the detected and added browsers in one list and let the user move each one up or down. The menu SHALL list the browsers in that order. A detected browser the user has not placed in the list SHALL come after every browser in it, by name among such browsers. A browser the user adds on the settings page SHALL go to the end of the list as it is shown then. The order SHALL be kept when Tabby restarts and when detection runs again.
+
+#### Scenario: Nothing changed yet
+- **GIVEN** Firefox, Chrome and Edge are detected, and the user has added no browser and moved none
+- **WHEN** the user right-clicks a link
+- **THEN** the plugin's entries are **Open in Chrome**, **Open in Edge**, **Open in Firefox** and **Copy link**
+
+#### Scenario: Detected browser moved to the top
+- **GIVEN** the list is Chrome, Edge, Firefox, all detected
+- **WHEN** the user moves Firefox to the top on the settings page
+- **THEN** the next right-click on a link lists **Open in Firefox**, **Open in Chrome**, **Open in Edge**, also after Tabby restarts
+
+#### Scenario: Browser added on the settings page
+- **GIVEN** Chrome and Firefox are detected
+- **WHEN** the user adds "Firefox Dev" on the settings page
+- **THEN** the list is Chrome, Firefox, Firefox Dev
+
+#### Scenario: Browser added while detection is off
+- **GIVEN** detection is off, the user has placed no browser, and the list is empty
+- **WHEN** the user adds "Firefox Dev" on the settings page and then turns detection on, which detects Chrome and Firefox
+- **THEN** the list is Firefox Dev, Chrome, Firefox
+
+#### Scenario: Browser added before detection has finished
+- **GIVEN** Tabby has just started, detection has not finished, and the user has placed no browser
+- **WHEN** the user adds "Firefox Dev" on the settings page, and detection then finds Chrome and Firefox
+- **THEN** the list is Firefox Dev, Chrome, Firefox
+
+#### Scenario: Added browser moved between detected browsers
+- **GIVEN** the list is Chrome, Firefox, Firefox Dev, where the user added Firefox Dev
+- **WHEN** the user moves Firefox Dev up once
+- **THEN** the next right-click on a link lists **Open in Chrome**, **Open in Firefox Dev**, **Open in Firefox**
+
+#### Scenario: Browser installed later
+- **GIVEN** the user moved Firefox above Chrome, and Brave is installed afterwards
+- **WHEN** detection runs again
+- **THEN** the list is Firefox, Chrome, Brave
+
+#### Scenario: Placed browser removed and installed again
+- **GIVEN** the user set the order Edge, Chrome, Firefox, and Chrome is then uninstalled
+- **WHEN** detection runs again
+- **THEN** the list is Edge, Firefox
+- **AND** when Chrome is installed and detected again, the list is Edge, Chrome, Firefox
+
+#### Scenario: Hidden browser keeps its place
+- **GIVEN** the user set the order Edge, Chrome, Firefox
+- **WHEN** the user hides Chrome and later shows it again
+- **THEN** the menu lists Edge, Chrome, Firefox in that order
+
+#### Scenario: Detection turned off and on again
+- **GIVEN** the user set the order Firefox, Firefox Dev, Chrome, where the user added Firefox Dev
+- **WHEN** the user turns detection off and on again
+- **THEN** the list is Firefox, Firefox Dev, Chrome
+
+#### Scenario: Config with added browsers and no placed browser
+- **GIVEN** a config file that holds the added browser "Firefox Dev" and places no detected browser, and Chrome and Firefox are detected
+- **WHEN** the user right-clicks a link
+- **THEN** the plugin's entries are **Open in Firefox Dev**, **Open in Chrome**, **Open in Firefox** and **Copy link**
 
 ### Requirement: Open in default browser
-When **Default browser** is listed, choosing it SHALL open the link the same way a normal click on a link does in Tabby.
+When **Open in default browser** is listed, choosing it SHALL open the link the same way a normal click on a link does in Tabby.
 
 #### Scenario: Default browser chosen
-- **GIVEN** no browser is detected or added, so **Open in ›** lists **Default browser**
-- **WHEN** the user chooses **Open in › Default browser**
+- **GIVEN** no browser is detected or added, so the menu lists **Open in default browser**
+- **WHEN** the user chooses **Open in default browser**
 - **THEN** the link opens in the operating system's default browser
 
 ### Requirement: Open in an added browser
@@ -115,17 +203,17 @@ Choosing a detected browser SHALL start it the way its operating system register
 
 #### Scenario: Windows
 - **GIVEN** Firefox is detected on Windows with the registered program `C:\Program Files\Mozilla Firefox\firefox.exe`
-- **WHEN** the user chooses **Open in › Firefox** for `https://example.com/a`
+- **WHEN** the user chooses **Open in Firefox** for `https://example.com/a`
 - **THEN** the plugin starts `C:\Program Files\Mozilla Firefox\firefox.exe` with the single argument `https://example.com/a`
 
 #### Scenario: macOS
 - **GIVEN** Firefox is detected at `/Applications/Firefox.app`
-- **WHEN** the user chooses **Open in › Firefox** for `https://example.com/a`
+- **WHEN** the user chooses **Open in Firefox** for `https://example.com/a`
 - **THEN** the plugin starts `/usr/bin/open` with the arguments `-a`, `/Applications/Firefox.app`, `https://example.com/a`
 
 #### Scenario: Linux
 - **GIVEN** Firefox is detected from a desktop entry whose command is `/usr/lib/firefox/firefox %u`
-- **WHEN** the user chooses **Open in › Firefox** for `https://example.com/a`
+- **WHEN** the user chooses **Open in Firefox** for `https://example.com/a`
 - **THEN** the plugin starts `/usr/lib/firefox/firefox` with the single argument `https://example.com/a`
 
 #### Scenario: Linux entry with other placeholders
@@ -152,22 +240,22 @@ When a detected or added browser cannot be started, the plugin SHALL show a noti
 Choosing **Copy link** SHALL put the link on the clipboard, in the same form a browser would receive.
 
 #### Scenario: Copy chosen
-- **WHEN** the user chooses **Open in › Copy link** for `https://example.com/a`
+- **WHEN** the user chooses **Copy link** for `https://example.com/a`
 - **THEN** the clipboard contains `https://example.com/a`
 
 ### Requirement: Added browser settings
-The plugin SHALL provide a settings page where the user adds, edits, removes and reorders browsers, each with a name, a program and a list of arguments. Changes SHALL apply to the next context menu without restarting Tabby.
+The plugin SHALL provide a settings page where the user adds, edits and removes browsers, each with a name, a program and a list of arguments. Changes SHALL apply to the next context menu without restarting Tabby.
 
 #### Scenario: Browser added
 - **WHEN** the user adds a browser named "Edge Beta" on the settings page
-- **THEN** the next right-click on a link lists **Edge Beta** in **Open in ›**
+- **THEN** the next right-click on a link lists **Open in Edge Beta**
 
 #### Scenario: Entry without a program
 - **WHEN** an added browser has an empty program
-- **THEN** **Open in ›** does not list it
+- **THEN** the menu does not list it
 
 ### Requirement: Browser detection
-The plugin SHALL detect the browsers installed on the machine running Tabby, in the background after it loads. Detection SHALL NOT delay Tabby's start or the context menu: until it finishes, **Open in ›** lists the browsers already known.
+The plugin SHALL detect the browsers installed on the machine running Tabby, in the background after it loads. Detection SHALL NOT delay Tabby's start or the context menu: until it finishes, the menu lists the browsers already known.
 
 #### Scenario: Right-click before detection finishes
 - **GIVEN** detection has not finished, and the user added a browser
@@ -177,7 +265,7 @@ The plugin SHALL detect the browsers installed on the machine running Tabby, in 
 #### Scenario: Right-click before detection finishes, nothing added
 - **GIVEN** detection has not finished, and the user added no browsers
 - **WHEN** the user right-clicks a link
-- **THEN** the menu opens without waiting and lists **Default browser** and **Copy link**
+- **THEN** the menu opens without waiting and lists **Open in default browser** and **Copy link**
 
 #### Scenario: Remote session
 - **GIVEN** Tabby runs on Windows and the terminal shows an SSH session to a Mac
@@ -234,12 +322,12 @@ If detection fails, or one of its sources cannot be read, the plugin SHALL leave
 #### Scenario: Registry module unavailable
 - **GIVEN** Tabby on Windows without the module the plugin uses to read the registry, and the user added "Firefox Dev"
 - **WHEN** detection runs
-- **THEN** no browsers are detected, the log has one line about it, and **Open in ›** lists **Firefox Dev** and **Copy link**
+- **THEN** no browsers are detected, the log has one line about it, and the menu lists **Open in Firefox Dev** and **Copy link**
 
 #### Scenario: Registry module unavailable, nothing added
 - **GIVEN** Tabby on Windows without the module the plugin uses to read the registry, and the user added no browsers
 - **WHEN** the user right-clicks a link
-- **THEN** **Open in ›** lists **Default browser** and **Copy link**
+- **THEN** the menu lists **Open in default browser** and **Copy link**
 
 ### Requirement: Detected browser settings
 The settings page SHALL list the detected browsers, let the user hide or show each one, turn detection off, and run detection again. A hidden browser SHALL stay hidden after detection runs again and after Tabby restarts.
@@ -247,17 +335,17 @@ The settings page SHALL list the detected browsers, let the user hide or show ea
 #### Scenario: Browser hidden
 - **GIVEN** Edge is detected
 - **WHEN** the user hides Edge on the settings page
-- **THEN** **Open in ›** no longer lists Edge, also after Tabby restarts
+- **THEN** the menu no longer lists Edge, also after Tabby restarts
 
 #### Scenario: Detection turned off
 - **GIVEN** the user added "Firefox Dev"
 - **WHEN** the user turns detection off
-- **THEN** **Open in ›** lists only **Firefox Dev** and **Copy link**, and the plugin stops detecting browsers
+- **THEN** the menu lists only **Open in Firefox Dev** and **Copy link**, and the plugin stops detecting browsers
 
 #### Scenario: Detection turned off, nothing added
 - **GIVEN** the user added no browsers
 - **WHEN** the user turns detection off
-- **THEN** **Open in ›** lists only **Default browser** and **Copy link**, and the plugin stops detecting browsers
+- **THEN** the menu lists only **Open in default browser** and **Copy link**, and the plugin stops detecting browsers
 
 #### Scenario: Browser installed while Tabby runs
 - **GIVEN** a browser is installed after Tabby started
@@ -277,11 +365,11 @@ If the plugin cannot read the link under the pointer in the running Tabby versio
 #### Scenario: Link detection unavailable
 - **GIVEN** a Tabby version whose terminal does not expose the link under the pointer
 - **WHEN** the user right-clicks a selected URL
-- **THEN** **Open in ›** is offered for the selection, and the rest of the context menu works as usual
+- **THEN** the plugin's entries are offered for the selection, and the rest of the context menu works as usual
 
 ### Requirement: Supported platforms
 The plugin SHALL work on every operating system Tabby runs on: Windows, macOS and Linux.
 
 #### Scenario: Each platform
 - **WHEN** the plugin runs on Windows, macOS or Linux
-- **THEN** **Open in ›** appears for a right-clicked link and opens the chosen browser
+- **THEN** the plugin's entries appear for a right-clicked link, and choosing a browser opens it

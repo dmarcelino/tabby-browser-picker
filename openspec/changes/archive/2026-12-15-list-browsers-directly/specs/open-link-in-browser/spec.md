@@ -134,7 +134,7 @@ The plugin SHALL add its entries to the context menu only for links whose scheme
 - **THEN** the context menu contains none of the plugin's entries
 
 ### Requirement: Menu contents
-For a link, the plugin SHALL add one group of entries to the context menu, set apart from the menu's other entries by separators: the plugin's entries. With one to four browsers to list, the group SHALL hold one entry per browser, labelled **Open in** followed by the browser's name, in the browser order, and then **Copy link**. The browsers to list are the detected browsers that are not hidden and the browsers the user added. With no browser to list, the group SHALL hold **Open in default browser** and **Copy link**.
+For a link, the plugin SHALL add its entries to the context menu as one group, set apart from the other entries by separators. With one to four browsers to list, the group SHALL hold one entry per browser, labelled **Open in** and the browser's name, in the browser order, then **Copy link**. The browsers to list are the detected browsers that are not hidden and the browsers the user added. With none, the group SHALL hold **Open in default browser** and **Copy link**.
 
 #### Scenario: Detected and added browsers
 - **GIVEN** the browsers to list are, in order, Chrome, Firefox, Firefox Dev and Brave Nightly, where the first two are detected and the user added the other two
