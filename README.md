@@ -180,6 +180,8 @@ Links in a terminal can come from anywhere, including a remote machine, so the p
 - The link is always passed as exactly one argument.
 - A link never decides which program runs. Only what was detected on your computer or what you configured is started.
 
+To report a vulnerability, use GitHub's private reporting instead of a public issue. How to do that, which versions are supported and what is in scope are in [SECURITY.md](SECURITY.md).
+
 ## Installing from source
 
 To run the plugin from a checkout, for example to try a change:
