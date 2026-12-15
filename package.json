@@ -8,16 +8,21 @@
     "main": "dist/index.js",
     "author": "Dario Marcelino",
     "license": "MIT",
+    "homepage": "https://tabby-browser-picker.dariomarcelino.com/",
     "repository": {
         "type": "git",
         "url": "git+https://github.com/dmarcelino/tabby-browser-picker.git"
+    },
+    "bugs": {
+        "url": "https://github.com/dmarcelino/tabby-browser-picker/issues"
     },
     "scripts": {
         "build": "webpack --color",
         "watch": "webpack --mode development --color --watch",
         "typecheck": "tsc --noEmit && tsc -p tsconfig.spec.json",
         "test": "vitest run",
-        "check:package": "npm pack --dry-run --json | node scripts/check-package.mjs"
+        "check:package": "npm pack --dry-run --json | node scripts/check-package.mjs",
+        "prepublishOnly": "npm run typecheck && npm test && npm run build"
     },
     "files": [
         "dist/index.js",

@@ -12,6 +12,14 @@ A plugin for [Tabby](https://github.com/Eugeny/tabby), the terminal. Right-click
 
 It works with Tabby on Windows, macOS and Linux.
 
+## Install
+
+1. In Tabby, open **Settings → Plugins**.
+2. Search for `tabby-browser-picker`. Tabby lists it as `browser-picker`, without the `tabby-` prefix.
+3. Click **Install**, then restart Tabby.
+
+Tabby lists plugins from npm's search index, so a new release can take a while to appear there. To run the plugin from a checkout instead, see [Installing from source](#installing-from-source).
+
 ## Using it
 
 1. Point at a link in a terminal. Tabby underlines it.
@@ -172,9 +180,11 @@ Links in a terminal can come from anywhere, including a remote machine, so the p
 - The link is always passed as exactly one argument.
 - A link never decides which program runs. Only what was detected on your computer or what you configured is started.
 
+To report a vulnerability, use GitHub's private reporting instead of a public issue. How to do that, which versions are supported and what is in scope are in [SECURITY.md](SECURITY.md).
+
 ## Installing from source
 
-The plugin is not published to npm yet. To load it from a checkout:
+To run the plugin from a checkout, for example to try a change:
 
 1. Build it:
 
@@ -183,7 +193,9 @@ The plugin is not published to npm yet. To load it from a checkout:
    npm run build
    ```
 
-2. Link the checkout into Tabby's user plugins folder under the name `tabby-browser-picker`. Remove any installed copy of the plugin first.
+2. If you installed the plugin from Tabby's plugin manager, uninstall it there first (**Settings → Plugins**) and restart Tabby. The plugin manager uses the same folder as the link in the next step.
+
+3. Link the checkout into Tabby's user plugins folder under the name `tabby-browser-picker`.
 
    | System | Plugins folder | Command, run in the checkout |
    |---|---|---|
@@ -193,7 +205,7 @@ The plugin is not published to npm yet. To load it from a checkout:
 
    Create the `plugins/node_modules` folder if it does not exist.
 
-3. Restart Tabby, and again after each build.
+4. Restart Tabby, and again after each build.
 
 To check that it loaded, look for `browser-picker plugin loaded v<version>` in `log.txt` in Tabby's data folder (the parent of the `plugins` folder above).
 
@@ -213,6 +225,8 @@ npm run build          # dist/index.js
 npm run check:package  # what npm would publish
 npm run watch          # rebuild on change, with a source map
 ```
+
+CI (`.github/workflows/ci.yml`) runs the first four on Linux, macOS and Windows for every pull request and every push to `main`. Releases are published to npm from version tags: see [doc/RELEASING.md](doc/RELEASING.md).
 
 Manual test results in a running Tabby are in [doc/TESTING.md](doc/TESTING.md). Rules for contributors, human or AI, are in [AGENTS.md](AGENTS.md).
 

@@ -3,8 +3,6 @@
 This repo is `tabby-browser-picker`, a Tabby plugin: an Angular module that Tabby loads at runtime. Right-click a link in a terminal and the menu lists the installed browsers (**Open in Firefox**, …), so you choose which one opens it, instead of always the system default. Installed browsers are detected automatically, and users can add their own. User-facing behaviour and setup are in `README.md`.
 Upstream: https://github.com/Eugeny/tabby. Its docs are thin, so for APIs read its source (tabby-core, tabby-terminal, tabby-linkifier) or the typings in `node_modules/tabby-*`. For link detection read xterm's `src/browser/Linkifier.ts` and `OscLinkProvider.ts` in `node_modules/@xterm/xterm`. For how plugins resolve modules Tabby ships, read Tabby's `app/src/plugins.ts`.
 
-The repo is being built by the OpenSpec change `add-open-in-browser-menu`. The commands below exist once its group 1 tasks are done.
-
 ## Commands
 - Install: `npm ci --ignore-scripts`
 - Build: `npm run build` (webpack, production mode → `dist/index.js`)
@@ -12,6 +10,7 @@ The repo is being built by the OpenSpec change `add-open-in-browser-menu`. The c
 - Test: `npm test` (vitest, `src/**/*.spec.ts`)
 - Typecheck: `npm run typecheck`
 - Package check: `npm run check:package` (after a build). It fails unless `npm pack` would ship exactly `package.json`, `README.md`, `LICENSE` and `dist/index.js`.
+- Release: pushing a tag `vX.Y.Z` publishes to npm through `.github/workflows/release.yml`. See `doc/RELEASING.md`.
 - Run in Tabby: link the repo into Tabby's user plugins folder as `plugins/node_modules/tabby-browser-picker`, then restart Tabby after each build.
   - macOS: `~/Library/Application Support/tabby/plugins/node_modules/` (`ln -s "$PWD" …`)
   - Linux: `~/.config/tabby/plugins/node_modules/` (`ln -s "$PWD" …`)
@@ -26,7 +25,7 @@ The repo is being built by the OpenSpec change `add-open-in-browser-menu`. The c
 
 ## Rules
 - Everything listed in `externals` in `webpack.config.mjs` comes from Tabby at runtime. Never bundle it, and list these packages in devDependencies only. Those are `@angular/*`, `@ng-bootstrap/*`, `rxjs`, `tabby-*`, `electron`, `@electron/*`, `windows-native-registry` (a native module Tabby ships) and Node built-ins. The exception is `windows-native-registry`: npm installs it only on Windows, so it is not a devDependency, and `src/tabbyAdapter.ts` declares the part of its API we use.
-- Anything else you import gets bundled. Only add such a dependency if its licence is permissive, and ship its licence notice with it.
+- The build fails if code from any other npm package would be bundled into `dist/index.js`. Either Tabby provides the package at runtime, and it belongs in `externals`, or you bundle it deliberately: change the guard in `webpack.config.mjs`, only for a package with a permissive licence, and ship its licence notice with it.
 - Not every built-in Tabby plugin is shared with third-party plugins. tabby-core, tabby-terminal and tabby-settings are. tabby-linkifier and tabby-ssh are not: never `require` them.
 - Use Tabby's public providers (`TabContextMenuItemProvider`, `ConfigProvider`, `SettingsTabProvider`), registered with `multi: true` in `src/index.ts`.
 - All access to xterm or Tabby internals goes in `src/tabbyAdapter.ts` and nowhere else. That covers xterm's hovered link and loading `windows-native-registry`. Feature-detect every step and never throw. When something is missing, log once and degrade, so a Tabby or xterm update never breaks the context menu:
