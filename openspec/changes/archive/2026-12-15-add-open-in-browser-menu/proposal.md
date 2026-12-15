@@ -8,7 +8,7 @@ The obvious shortcut, right-click → **Copy**, does not help either: Copy only 
 
 ## What Changes
 
-- New Tabby plugin `tabby-browser-select`, built from an empty repo.
+- New Tabby plugin `tabby-browser-picker`, built from an empty repo.
 - When the pointer is over a link in a terminal and the user right-clicks, the terminal context menu gets an **Open in ›** submenu. It lists:
   - the system default browser,
   - the browsers installed on the machine, detected automatically,

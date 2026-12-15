@@ -16,7 +16,7 @@ function current (): ReturnType<typeof vi.fn> {
 
 function setup (enabled: boolean): { ready: AsyncSubject<boolean>, service: BrowserDetectionService } {
     const ready = new AsyncSubject<boolean>()
-    const config: any = { ready$: ready, store: { browserSelect: { detection: { enabled, hidden: [] }, browsers: [] } } }
+    const config: any = { ready$: ready, store: { browserPicker: { detection: { enabled, hidden: [] }, browsers: [] } } }
     const logService: any = { create: () => ({ warn: vi.fn() }) }
     return { ready, service: new BrowserDetectionService(config, logService) }
 }

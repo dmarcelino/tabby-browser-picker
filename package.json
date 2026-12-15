@@ -1,5 +1,5 @@
 {
-    "name": "tabby-browser-select",
+    "name": "tabby-browser-picker",
     "version": "0.1.0",
     "description": "Tabby plugin: right-click a link in a terminal and choose which browser opens it",
     "keywords": [
@@ -8,6 +8,10 @@
     "main": "dist/index.js",
     "author": "Dario Marcelino",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/dmarcelino/tabby-browser-picker.git"
+    },
     "scripts": {
         "build": "webpack --color",
         "watch": "webpack --mode development --color --watch",

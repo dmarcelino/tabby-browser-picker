@@ -15,7 +15,7 @@ import { AddedBrowser, currentSettings, isPlacement, StoredEntry, storedList } f
  */
 @Component({
     template: `
-<h3 class="mb-3">Browser Select</h3>
+<h3 class="mb-3">Browser Picker</h3>
 <p class="text-muted">
   Right-click a link in a terminal and choose the browser that opens it.
 </p>
@@ -82,7 +82,7 @@ import { AddedBrowser, currentSettings, isPlacement, StoredEntry, storedList } f
 <button class="btn btn-primary mt-3" type="button" (click)="addBrowser()">Add browser</button>
 `,
 })
-export class BrowserSelectSettingsTabComponent implements OnInit, OnDestroy {
+export class BrowserPickerSettingsTabComponent implements OnInit, OnDestroy {
     private subscription?: Subscription
 
     constructor (
@@ -222,10 +222,10 @@ export class BrowserSelectSettingsTabComponent implements OnInit, OnDestroy {
     /** The stored section, created or repaired if it is missing or not an object. */
     private section (): any {
         const store = this.config.store
-        if (typeof store.browserSelect !== 'object' || store.browserSelect === null || Array.isArray(store.browserSelect)) {
-            store.browserSelect = {}
+        if (typeof store.browserPicker !== 'object' || store.browserPicker === null || Array.isArray(store.browserPicker)) {
+            store.browserPicker = {}
         }
-        return store.browserSelect
+        return store.browserPicker
     }
 
     private writeDetection (change: { enabled?: boolean, hidden?: string[] }): void {

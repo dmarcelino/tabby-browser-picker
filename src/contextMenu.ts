@@ -30,7 +30,7 @@ export class OpenInContextMenu extends TabContextMenuItemProvider {
         logService: LogService,
     ) {
         super()
-        this.log = logService.create('browser-select')
+        this.log = logService.create('browser-picker')
     }
 
     async getItems (tab: BaseTabComponent, tabHeader?: boolean): Promise<MenuItemOptions[]> {

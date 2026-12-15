@@ -3,13 +3,13 @@
 ## 1. Scaffold the plugin
 
 - [x] 1.1 Add `package.json`, modelled on `tabby-tomux`:
-  - name `tabby-browser-select`, keyword `tabby-plugin`, `author`, licence MIT, `main: dist/index.js`, `files`
+  - name `tabby-browser-picker`, keyword `tabby-plugin`, `author`, licence MIT, `main: dist/index.js`, `files`
   - scripts `build`, `watch`, `typecheck`, `test`, `check:package`
   - `tabby-core`, `tabby-settings`, `tabby-terminal` at `1.0.231-nightly.0`, plus Angular 15, RxJS 7 and `@xterm/xterm`, as devDependencies only
   - not `windows-native-registry`: the package installs only on Windows (`"os": ["win32"]`), so `npm ci` fails with it on macOS and Linux. `src/tabbyAdapter.ts` declares the part of its API the plugin uses.
 
   Verify: `npm ci --ignore-scripts` succeeds.
-- [x] 1.2 Add `tsconfig.json`, `tsconfig.spec.json`, `vitest.config.mjs` and `webpack.config.mjs`. The webpack externals are `@angular/*`, `@ng-bootstrap/*`, `rxjs`, `tabby-*`, `electron`, `@electron/*`, `windows-native-registry` and Node built-ins. Webpack passes the version from `package.json` as `__BROWSER_SELECT_VERSION__`.
+- [x] 1.2 Add `tsconfig.json`, `tsconfig.spec.json`, `vitest.config.mjs` and `webpack.config.mjs`. The webpack externals are `@angular/*`, `@ng-bootstrap/*`, `rxjs`, `tabby-*`, `electron`, `@electron/*`, `windows-native-registry` and Node built-ins. Webpack passes the version from `package.json` as `__BROWSER_PICKER_VERSION__`.
 
   Verify: an empty `src/index.ts` module builds to `dist/index.js` and `npm run typecheck` passes.
 - [x] 1.3 Add `scripts/check-package.mjs`. It fails unless `npm pack` would ship exactly `package.json`, `README.md`, `LICENSE` and `dist/index.js`.
@@ -45,7 +45,7 @@
 
 ## 3. Settings model and launchers
 
-- [x] 3.1 Add `src/settings.ts`: a `ConfigProvider` with the `browserSelect` defaults from design Decision 7, and `currentSettings()`. It drops added browsers without a program, fills in missing names, and treats a missing or invalid `detection` section as enabled with nothing hidden.
+- [x] 3.1 Add `src/settings.ts`: a `ConfigProvider` with the `browserPicker` defaults from design Decision 7, and `currentSettings()`. It drops added browsers without a program, fills in missing names, and treats a missing or invalid `detection` section as enabled with nothing hidden.
 
   Verify: unit tests cover a missing section, an empty program, an empty name, non-array `args`, and a non-array `hidden`.
 - [x] 3.2 Add the launcher shape and `buildArgs(launcher, url)` to `src/launch.ts`, plus `fromAddedBrowser(entry)`, which turns `%u` into the URL marker or adds one at the end (design Decision 6).
@@ -153,7 +153,7 @@
   - detection off
   - label de-duplication across detected and added browsers (`Firefox`, `Firefox (2)`)
   - clicking after the hovered link has gone still uses the captured URL
-- [x] 6.3 Add `src/contextMenu.ts`, a `TabContextMenuItemProvider` that returns the submenu only for terminal tabs, not for the tab header, and only when a URL is found. Register it, the `ConfigProvider` and the `SettingsTabProvider` with `multi: true` in `src/index.ts`, provide `BrowserDetectionService` so it starts when the plugin loads, and log `browser-select plugin loaded v<version>` on load.
+- [x] 6.3 Add `src/contextMenu.ts`, a `TabContextMenuItemProvider` that returns the submenu only for terminal tabs, not for the tab header, and only when a URL is found. Register it, the `ConfigProvider` and the `SettingsTabProvider` with `multi: true` in `src/index.ts`, provide `BrowserDetectionService` so it starts when the plugin loads, and log `browser-picker plugin loaded v<version>` on load.
 
   Verify: unit tests cover a terminal tab with a link, a terminal tab without one, `tabHeader: true`, and a non-terminal tab.
 - [x] 6.4 Describe the user-visible behaviour in `README.md`:

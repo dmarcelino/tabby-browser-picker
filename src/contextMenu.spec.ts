@@ -69,7 +69,7 @@ describe('OpenInContextMenu', () => {
 
     it('adds the Open in submenu next to two direct entries when more than four browsers are listed', async () => {
         const browsers = ['Edge', 'Chrome', 'Firefox', 'Brave', 'Vivaldi'].map(name => ({ name, program: name.toLowerCase(), args: [] }))
-        const { provider } = setup({ browserSelect: { browsers } }, [])
+        const { provider } = setup({ browserPicker: { browsers } }, [])
         const items = await provider.getItems(terminalTab(URL))
         expect(items.map(x => x.label)).toEqual(['Open in Edge', 'Open in Chrome', 'Open in', 'Copy link'])
         expect(items[2].submenu!.map(x => x.label)).toEqual(['Edge', 'Chrome', 'Firefox', 'Brave', 'Vivaldi'])
@@ -130,13 +130,13 @@ describe('OpenInContextMenu', () => {
     })
 
     it('reads the settings on every right-click', async () => {
-        const store: any = { browserSelect: { detection: { enabled: true, hidden: [] }, browsers: [] } }
+        const store: any = { browserPicker: { detection: { enabled: true, hidden: [] }, browsers: [] } }
         const { provider } = setup(store)
-        store.browserSelect.browsers = [{ name: 'Edge Beta', program: 'msedge-beta', args: [] }]
+        store.browserPicker.browsers = [{ name: 'Edge Beta', program: 'msedge-beta', args: [] }]
         const items = await provider.getItems(terminalTab(URL))
         expect(items.map(x => x.label)).toEqual(['Open in Edge Beta', 'Open in Firefox', 'Copy link'])
 
-        store.browserSelect.browsers = [{ detected: FIREFOX.id }, { name: 'Edge Beta', program: 'msedge-beta', args: [] }]
+        store.browserPicker.browsers = [{ detected: FIREFOX.id }, { name: 'Edge Beta', program: 'msedge-beta', args: [] }]
         expect((await provider.getItems(terminalTab(URL))).map(x => x.label)).toEqual(['Open in Firefox', 'Open in Edge Beta', 'Copy link'])
     })
 })

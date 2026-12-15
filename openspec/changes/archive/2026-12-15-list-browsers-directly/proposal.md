@@ -15,7 +15,7 @@ The order of the list is also not the user's to choose. Detected browsers come f
 - The settings page shows one list of browsers, detected and added together, and the user can move any of them up or down. That order is the order of the menu.
 - Until the user changes the list, detected browsers are in it by name, as today. A browser the user adds on the settings page goes to the end, and so does a browser detected later, for example after it is installed.
 - **BREAKING** For a config file that already holds added browsers, the order changes once: the added browsers come first, followed by the detected browsers by name. Today it is the other way round. The user can then move them.
-- The order is stored in the config, in the existing `browserSelect.browsers` list.
+- The order is stored in the config, in the existing `browserPicker.browsers` list.
 - The position of the group in the menu does not change: right after **Copy** and **Paste**.
 
 The plugin is not published, so the breaking changes affect only people running it from a checkout.
@@ -33,8 +33,8 @@ None.
 - **Code:**
   - the menu builder (`src/menu.ts`) and the context menu provider (`src/contextMenu.ts`)
   - the settings (`src/settings.ts`): the stored list gets a second kind of entry
-  - the settings page (`src/components/browserSelectSettingsTab.component.ts`)
+  - the settings page (`src/components/browserPickerSettingsTab.component.ts`)
   - the tests of all four
-- **Config:** `browserSelect.browsers` can hold entries that place a detected browser, next to the added browsers it holds today. Existing config files stay valid.
+- **Config:** `browserPicker.browsers` can hold entries that place a detected browser, next to the added browsers it holds today. Existing config files stay valid.
 - **Docs:** `README.md` (using it, the settings, the config file), `doc/TESTING.md`, and the rule in `AGENTS.md` about what goes in the config.
 - **No change** to detection, to how browsers are started, to which links are accepted, or to what a click on a link does.
