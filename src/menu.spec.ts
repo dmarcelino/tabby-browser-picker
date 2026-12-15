@@ -37,66 +37,87 @@ const FIREFOX_DEV = { name: 'Firefox Dev', program: 'firefox-dev', args: [] }
 const BRAVE_NIGHTLY = { name: 'Brave Nightly', program: 'brave', args: ['--nightly', '%u'] }
 
 describe('buildOpenInItems', () => {
-    it('lists the default browser, detected browsers by name, added browsers in order, then Copy link', () => {
+    it('lists detected browsers by name, added browsers in order, then Copy link, without the default browser', () => {
         const items = buildOpenInItems(URL, settings({ browsers: [FIREFOX_DEV, BRAVE_NIGHTLY] }), [FIREFOX, CHROME], actions())
-        expect(labels(items)).toEqual(['Default browser', 'Chrome', 'Firefox', 'Firefox Dev', 'Brave Nightly', '---', 'Copy link'])
+        expect(labels(items)).toEqual(['Chrome', 'Firefox', 'Firefox Dev', 'Brave Nightly', '---', 'Copy link'])
     })
 
     it('lists only the default browser and Copy link when nothing is detected or added', () => {
-        expect(labels(buildOpenInItems(URL, settings(), [], actions()))).toEqual(['Default browser', '---', 'Copy link'])
+        const act = actions()
+        const items = buildOpenInItems(URL, settings(), [], act)
+        expect(labels(items)).toEqual(['Default browser', '---', 'Copy link'])
+        items[0].click!()
+        expect(act.openDefault).toHaveBeenCalledWith(URL)
+    })
+
+    it('lists only an added browser and Copy link when nothing is detected', () => {
+        expect(labels(buildOpenInItems(URL, settings({ browsers: [FIREFOX_DEV] }), [], actions()))).toEqual(['Firefox Dev', '---', 'Copy link'])
+    })
+
+    it('lists the default browser when every detected browser is hidden and none is added', () => {
+        const items = buildOpenInItems(URL, settings({ hidden: ['firefox', 'chrome'] }), [FIREFOX, CHROME], actions())
+        expect(labels(items)).toEqual(['Default browser', '---', 'Copy link'])
+    })
+
+    it('lists the default browser when detection is off and none is added', () => {
+        const items = buildOpenInItems(URL, settings({ enabled: false }), [FIREFOX, CHROME], actions())
+        expect(labels(items)).toEqual(['Default browser', '---', 'Copy link'])
+    })
+
+    it('keeps "Default browser" reserved when the real entry is not shown', () => {
+        const added = [{ name: 'Default browser', program: 'my-default', args: [] }]
+        expect(labels(buildOpenInItems(URL, settings({ browsers: added }), [], actions()))).toEqual(['Default browser (2)', '---', 'Copy link'])
     })
 
     it('sorts detected browsers without regard to case and does not change the detected list', () => {
         const list = [detected('z', 'zen'), detected('b', 'Brave'), detected('a', 'arc')]
-        expect(labels(buildOpenInItems(URL, settings(), list, actions())).slice(1, 4)).toEqual(['arc', 'Brave', 'zen'])
+        expect(labels(buildOpenInItems(URL, settings(), list, actions())).slice(0, 3)).toEqual(['arc', 'Brave', 'zen'])
         expect(list.map(x => x.id)).toEqual(['z', 'b', 'a'])
     })
 
     it('leaves out hidden browsers', () => {
         const items = buildOpenInItems(URL, settings({ hidden: ['firefox', 'not-installed-now'] }), [FIREFOX, CHROME], actions())
-        expect(labels(items)).toEqual(['Default browser', 'Chrome', '---', 'Copy link'])
+        expect(labels(items)).toEqual(['Chrome', '---', 'Copy link'])
     })
 
     it('leaves out detected browsers when detection is off, and keeps added ones', () => {
         const items = buildOpenInItems(URL, settings({ enabled: false, browsers: [FIREFOX_DEV] }), [FIREFOX, CHROME], actions())
-        expect(labels(items)).toEqual(['Default browser', 'Firefox Dev', '---', 'Copy link'])
+        expect(labels(items)).toEqual(['Firefox Dev', '---', 'Copy link'])
     })
 
     it('makes labels unique across detected and added browsers', () => {
         const added = [{ name: 'Firefox', program: 'firefox', args: [] }, { name: 'firefox', program: 'firefox', args: ['-P', 'work'] }]
         const items = buildOpenInItems(URL, settings({ browsers: added }), [FIREFOX], actions())
-        expect(labels(items)).toEqual(['Default browser', 'Firefox', 'Firefox (2)', 'firefox (3)', '---', 'Copy link'])
+        expect(labels(items)).toEqual(['Firefox', 'Firefox (2)', 'firefox (3)', '---', 'Copy link'])
     })
 
-    it('opens the default browser, starts the chosen browser and copies the link', () => {
+    it('starts the chosen browser and copies the link', () => {
         const act = actions()
         const items = buildOpenInItems(URL, settings({ browsers: [BRAVE_NIGHTLY] }), [FIREFOX], act)
         items[0].click!()
-        expect(act.openDefault).toHaveBeenCalledWith(URL)
-
-        items[1].click!()
         expect(act.launch).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'firefox', name: 'Firefox', program: '/bin/firefox' }), URL)
 
-        items[2].click!()
+        items[1].click!()
         const [launcher, url] = act.launch.mock.calls[1]
         expect(launcher).toMatchObject({ name: 'Brave Nightly', program: 'brave' })
         expect(buildArgs(launcher, url)).toEqual(['--nightly', URL])
 
-        items[4].click!()
+        items[3].click!()
         expect(act.copy).toHaveBeenCalledWith(URL)
+        expect(act.openDefault).not.toHaveBeenCalled()
     })
 
     it('names a renamed duplicate by its menu label when it is started', () => {
         const act = actions()
         const items = buildOpenInItems(URL, settings({ browsers: [{ name: 'Firefox', program: 'ff', args: [] }] }), [FIREFOX], act)
-        items[2].click!()
+        items[1].click!()
         expect(act.launch.mock.calls[0][0]).toMatchObject({ name: 'Firefox (2)', program: 'ff' })
     })
 
     it('keeps the exit-code flag of a browser detected on macOS', () => {
         const act = actions()
         const safari: DetectedBrowser = { id: 'mac:/Applications/Safari.app', name: 'Safari', program: '/usr/bin/open', args: ['-a', '/Applications/Safari.app', URL_ARG], failsByExitCode: true, source: '/Applications/Safari.app' }
-        buildOpenInItems(URL, settings(), [safari], act)[1].click!()
+        buildOpenInItems(URL, settings(), [safari], act)[0].click!()
         expect(act.launch.mock.calls[0][0]).toMatchObject({ program: '/usr/bin/open', failsByExitCode: true })
     })
 
@@ -110,8 +131,8 @@ describe('buildOpenInItems', () => {
         linkifier.currentLink = undefined
         expect(findLink(tab)).toBeNull()
 
-        items[1].click!()
-        items[3].click!()
+        items[0].click!()
+        items[2].click!()
         expect(act.launch).toHaveBeenCalledWith(expect.anything(), URL)
         expect(act.copy).toHaveBeenCalledWith(URL)
     })

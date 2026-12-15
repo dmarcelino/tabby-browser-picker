@@ -38,9 +38,13 @@ export function uniqueLabels (names: readonly string[], reserved: readonly strin
 }
 
 /**
- * The entries of the "Open in" submenu for `url`, in this order: Default
- * browser, the detected browsers that aren't hidden (by name), the added
- * browsers (in the user's order), a separator, Copy link.
+ * The entries of the "Open in" submenu for `url`, in this order: the detected
+ * browsers that aren't hidden (by name), the added browsers (in the user's
+ * order), a separator, Copy link.
+ *
+ * Default browser is listed only when there is no other browser, so that the
+ * submenu never holds Copy link alone. With browsers listed it would repeat
+ * one of them, or a plain click on the link.
  *
  * `url` is captured here. The handlers never look at the terminal again,
  * because the hovered link is gone once the native menu is open.
@@ -58,8 +62,13 @@ export function buildOpenInItems (
         : []
     const launchers: Launcher[] = [...shown, ...settings.browsers.map(fromAddedBrowser)]
     const labels = uniqueLabels(launchers.map(x => x.name), [DEFAULT_BROWSER_LABEL, COPY_LINK_LABEL])
+    // "Default browser" stays a reserved label even when it is not shown, so that
+    // a browser with that name keeps the same label whether or not the list is empty.
+    const defaultBrowser: MenuItemOptions[] = launchers.length
+        ? []
+        : [{ label: DEFAULT_BROWSER_LABEL, click: () => actions.openDefault(url) }]
     return [
-        { label: DEFAULT_BROWSER_LABEL, click: () => actions.openDefault(url) },
+        ...defaultBrowser,
         ...launchers.map((launcher, index): MenuItemOptions => ({
             label: labels[index],
             // The notification names the browser as the menu showed it.

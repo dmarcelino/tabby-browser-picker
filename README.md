@@ -17,10 +17,12 @@ It works with Tabby on Windows, macOS and Linux.
 
 | Entry | What it does |
 |---|---|
-| **Default browser** | Opens the link in the system default browser, the same way a click does. |
 | A detected browser | Starts that browser with the link. Detected browsers are listed by name. |
 | One of your browsers | Starts the program you configured, with your arguments. They are listed in the order you set. |
+| **Default browser** | Opens the link in the system default browser, the same way a click does. It is listed only when no other browser is. |
 | **Copy link** | Puts the link on the clipboard, in the same form a browser would get. |
+
+**Default browser** is left out as soon as the menu lists a browser, because it would repeat one of the other entries, or a plain click on the link. It appears when nothing was detected (or every detected browser is hidden, or detection is off) and you added no browser of your own.
 
 If two entries have the same name, the second one is shown as **Firefox (2)**, the third as **Firefox (3)**, and so on.
 
@@ -44,11 +46,12 @@ The browser and the clipboard get the link in its normalized form. A space in th
 - **A link that has only just appeared** may not be known to the terminal yet when you right-click it. If **Open in** is missing, right-click again.
 - **Browsers run on the computer where Tabby runs.** That is also true for links in an SSH session: the browsers of the remote machine are neither detected nor started.
 - **If a Tabby update changes how the terminal exposes its links,** the plugin can no longer read the link under the pointer. It then uses the selection only, writes one line to Tabby's log, and shows no error. Select the link and right-click to keep using **Open in**.
+- **The default browser has no entry of its own when other browsers are listed.** If your default browser was detected, choose it by name. If it was not, or you hid it, click the link as usual. For a selected link that can't be clicked, use **Copy link** and paste it into the browser, or add the browser under **Your browsers**.
 - **The plugin starts the browser and does not watch it afterwards.** If a browser's program starts but then fails by itself, no notification appears. The exception is a browser detected on macOS: those are started through `open`, and if `open` reports a failure, for example because the application was removed, you get the notification.
 
 ## Detected browsers
 
-When Tabby starts, the plugin looks for installed browsers in the background. The menu never waits for this: until detection has finished, it lists **Default browser**, your own browsers and **Copy link**. The result is kept in memory only and is found again at every start.
+When Tabby starts, the plugin looks for installed browsers in the background. The menu never waits for this: until detection has finished, it lists your own browsers and **Copy link**, or **Default browser** and **Copy link** if you added none. The result is kept in memory only and is found again at every start.
 
 | System | Where it looks | What it lists |
 |---|---|---|
@@ -70,7 +73,7 @@ Detection can also list something that is not really a browser, such as a browse
 
 Open **Settings → Browser Select**.
 
-- **Detect installed browsers** turns detection on or off. When it is off, the plugin does not look for browsers, and the menu lists only **Default browser**, your own browsers and **Copy link**.
+- **Detect installed browsers** turns detection on or off. When it is off, the plugin does not look for browsers, and the menu lists only your own browsers and **Copy link**, or **Default browser** and **Copy link** if you added none.
 - **Detect again** looks for browsers again, for example after installing one. It is not needed after a restart.
 - Each detected browser is listed with its name, where it was found, and a switch. Turn the switch off to hide the browser from the menu. It stays hidden after detecting again, after a restart, and if the browser is reinstalled.
 

@@ -29,12 +29,14 @@ function terminalTab (hovered: string | undefined, selection = ''): any {
     })
 }
 
-function setup (store: any = {}): { provider: OpenInContextMenu, platform: any, notifications: any, log: any, zone: any } {
+const FIREFOX = { id: 'mac:/Applications/Firefox.app', name: 'Firefox', program: '/usr/bin/open', args: ['-a', '/Applications/Firefox.app', URL_ARG], source: '/Applications/Firefox.app' }
+
+function setup (store: any = {}, detected: unknown[] = [FIREFOX]): { provider: OpenInContextMenu, platform: any, notifications: any, log: any, zone: any } {
     const platform = { openExternal: vi.fn(), setClipboard: vi.fn() }
     const notifications = { error: vi.fn() }
     const log = { warn: vi.fn() }
     const zone = { run: vi.fn((fn: () => unknown) => fn()) }
-    const detection = { browsers: [{ id: 'mac:/Applications/Firefox.app', name: 'Firefox', program: '/usr/bin/open', args: ['-a', '/Applications/Firefox.app', URL_ARG], source: '/Applications/Firefox.app' }] }
+    const detection = { browsers: detected }
     const provider = new OpenInContextMenu({ store } as any, platform as any, notifications as any, detection as any, zone as any, { create: () => log } as any)
     return { provider, platform, notifications, log, zone }
 }
@@ -50,18 +52,26 @@ describe('OpenInContextMenu', () => {
         const items = await provider.getItems(terminalTab(URL))
         expect(items).toHaveLength(1)
         expect(items[0].label).toBe('Open in')
-        expect(items[0].submenu!.map(x => x.label ?? '---')).toEqual(['Default browser', 'Firefox', '---', 'Copy link'])
+        expect(items[0].submenu!.map(x => x.label ?? '---')).toEqual(['Firefox', '---', 'Copy link'])
+
+        items[0].submenu![2].click!()
+        expect(platform.setClipboard).toHaveBeenCalledWith({ text: URL })
+        expect(platform.openExternal).not.toHaveBeenCalled()
+    })
+
+    it('offers the default browser when nothing is detected or added', async () => {
+        const { provider, platform } = setup({}, [])
+        const items = await provider.getItems(terminalTab(URL))
+        expect(items[0].submenu!.map(x => x.label ?? '---')).toEqual(['Default browser', '---', 'Copy link'])
 
         items[0].submenu![0].click!()
         expect(platform.openExternal).toHaveBeenCalledWith(URL)
-        items[0].submenu![3].click!()
-        expect(platform.setClipboard).toHaveBeenCalledWith({ text: URL })
     })
 
     it('starts the chosen browser and reports a failure through a notification', async () => {
         const { provider, notifications, zone } = setup()
         const items = await provider.getItems(terminalTab(URL))
-        items[0].submenu![1].click!()
+        items[0].submenu![0].click!()
         expect(launch.launchBrowser).toHaveBeenCalledTimes(1)
         const [launcher, url, deps] = launch.launchBrowser.mock.calls[0]
         expect(launcher).toMatchObject({ name: 'Firefox', program: '/usr/bin/open' })
@@ -110,6 +120,6 @@ describe('OpenInContextMenu', () => {
         const { provider } = setup(store)
         store.browserSelect.browsers = [{ name: 'Edge Beta', program: 'msedge-beta', args: [] }]
         const items = await provider.getItems(terminalTab(URL))
-        expect(items[0].submenu!.map(x => x.label ?? '---')).toEqual(['Default browser', 'Firefox', 'Edge Beta', '---', 'Copy link'])
+        expect(items[0].submenu!.map(x => x.label ?? '---')).toEqual(['Firefox', 'Edge Beta', '---', 'Copy link'])
     })
 })

@@ -39,7 +39,7 @@ Unit tests (`npm test`) cover the logic with fakes. This file records what was c
 | Pointer on blank space, nothing selected: no **Open in** | pass |
 | Selection `https://en.wikipedia.org/wiki/Tabby_(cat)`, pointer on blank space: **Open in** for the full URL (Selection fallback) | pass (earlier run) |
 | Selection `wiki https://en.wiki`, pointer on blank space: no **Open in** (Selection is not a single URL) | pass (earlier run) |
-| Menu contents and order: **Default browser**, detected browsers by name, added browsers in their order, separator, **Copy link** (Menu contents) | pass |
+| Menu contents and order: detected browsers by name, added browsers in their order, separator, **Copy link**; with the plugin as it was then, **Default browser** came first (Menu contents) | pass |
 | Position: **Open in** is its own section right after **Copy** and **Paste** | pass |
 | Tab header menu: nothing added | pass (earlier run) |
 | Right-click with Right click set to "Context menu" (press), on a plain URL and on an OSC 8 link: the menu Tabby builds contains **Open in** | pass |
@@ -49,7 +49,7 @@ Unit tests (`npm test`) cover the logic with fakes. This file records what was c
 | Entries still work after the pointer has left the link (xterm's current link was `null` when they were chosen) | pass |
 | **Google Chrome** for `https://example.com/?a=1&b=$(id)`: started `/usr/bin/open` with `-a`, `/Applications/Google Chrome.app` and the URL as one argument, `shell: false`, exit code 0 (Open in a detected browser, Link containing shell characters) | pass |
 | **Safari**, same link: started `/usr/bin/open` with `-a`, `/Applications/Safari.app` and the URL, exit code 0 | pass |
-| **Default browser**: handler ran without an error (Open in default browser) | pass, but the script did not check which browser showed the page |
+| **Default browser**: handler ran without an error (Open in default browser). It was listed next to the other browsers then; see the next section for when it is listed now | pass, but the script did not check which browser showed the page |
 | Detection at start found Google Chrome and Safari, and nothing else (macOS detection) | pass |
 | A browser put in `~/Applications` while Tabby runs is listed after **Detect again**, on the settings page and in the next menu (Browser installed while Tabby runs) | pass |
 | A detected browser deleted after detection, then chosen: `/usr/bin/open` exited with 1, an error notification said `Could not start Zz Test Browser: /usr/bin/open exited with code 1`, and the terminal still ran commands (Browser failure) | pass |
@@ -57,7 +57,7 @@ Unit tests (`npm test`) cover the logic with fakes. This file records what was c
 | Settings page lists the detected browsers with their paths, and the switches, **Detect again**, **Add browser** render | pass |
 | Hide Safari on the settings page: the config has `hidden: [mac:/Applications/Safari.app]`, and the menu has no Safari (Browser hidden) | pass |
 | After quitting and starting Tabby again, Safari is still off on the settings page and still not in the menu | pass |
-| Detection turned off: the page hides the list, and the next menu has **Default browser**, the added browser and **Copy link** (Detection turned off) | pass (earlier run) |
+| Detection turned off: the page hides the list, and the next menu has the added browser and **Copy link**, and at that time **Default browser** (Detection turned off) | pass (earlier run) |
 | Detection turned on again: both browsers are listed again | pass (earlier run) |
 | **Add browser**, with name, program and four arguments typed into the fields: saved to the config, and listed in the next menu without a restart (Browser added) | pass |
 | Removing one argument with its **Remove** button | pass |
@@ -69,6 +69,22 @@ Unit tests (`npm test`) cover the logic with fakes. This file records what was c
 | Nothing from the plugin in `log.txt` besides the "loaded" line: no warnings about the link or about detection | pass |
 
 Not checked on macOS: a browser in a subfolder of `/Applications` (unit tests only), a link in an SSH session, and two entries with the same name.
+
+### Default browser only when no other browser is listed (change `hide-redundant-default-browser`)
+
+Run the same day, the same way, with the plugin rebuilt after that change. The menu was read for a hovered OSC 8 link.
+
+| State | Expected menu | Result |
+|---|---|---|
+| Google Chrome and Safari detected, none added | **Google Chrome**, **Safari**, separator, **Copy link** | pass |
+| The same, with a real right-button press: the menu Tabby builds | **Open in** holds the same four entries | pass |
+| Both detected browsers hidden, none added | **Default browser**, separator, **Copy link** | pass |
+| **Default browser** chosen in that state | the handler runs without an error or notification | pass, but the script did not check which browser showed the page |
+| Detection off, none added | **Default browser**, separator, **Copy link** | pass |
+| Detection off, one added browser | the added browser, separator, **Copy link** | pass |
+| Detection on, one added browser | **Google Chrome**, **Safari**, the added browser, separator, **Copy link** | pass |
+
+Not checked in Tabby: a right-click before the first detection has finished, and a browser that is itself named "Default browser" (unit tests only).
 
 ### Notes
 
