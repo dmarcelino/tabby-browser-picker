@@ -18,7 +18,7 @@
 - [x] 1.4 Add `LICENSE` (MIT), `.gitignore` (`node_modules/`, `dist/`, `.env.local`) and `CLAUDE.md` as a symlink to `AGENTS.md`.
 
   Verify: `git status` shows no build output.
-- [ ] 1.5 Add `.github/workflows/ci.yml`, running `typecheck`, `test`, `build` and `check:package` on Linux, macOS and Windows.
+- [x] 1.5 Add `.github/workflows/ci.yml`, running `typecheck`, `test`, `build` and `check:package` on Linux, macOS and Windows.
 
   Verify: the workflow runs green on a pushed branch.
 
