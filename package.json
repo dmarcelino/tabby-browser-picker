@@ -21,6 +21,7 @@
         "watch": "webpack --mode development --color --watch",
         "typecheck": "tsc --noEmit && tsc -p tsconfig.spec.json",
         "test": "vitest run",
+        "site": "node site/build.mjs",
         "check:package": "npm pack --dry-run --json | node scripts/check-package.mjs",
         "prepublishOnly": "npm run typecheck && npm test && npm run build"
     },

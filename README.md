@@ -12,6 +12,8 @@ A plugin for [Tabby](https://github.com/Eugeny/tabby), the terminal. Right-click
 
 It works with Tabby on Windows, macOS and Linux.
 
+Website: [tabby-browser-picker.dariomarcelino.com](https://tabby-browser-picker.dariomarcelino.com/)
+
 ## Install
 
 1. In Tabby, open **Settings → Plugins**.
@@ -138,7 +140,9 @@ The arrow buttons move the entry in the list, and **Remove** deletes it.
 | macOS | `open` | `-a`, `Firefox`, `%u` |
 | Linux | `firefox` | none |
 
-For a specific profile, add the browser's own profile arguments, each in its own field: for example `-P` and `work` for Firefox, or `--profile-directory=Profile 1` for Chrome.
+For a specific profile, add the browser's own profile arguments, each in its own field: for example `-P` and `work` for Firefox, or `--profile-directory=Profile 1` for Chrome. `Profile 1` is the name of the profile's folder: the last part of **Profile Path** on `chrome://version`.
+
+On macOS, don't use `open` for this, because it reads these arguments as its own options and stops with an error. Enter the program inside the application instead, for example `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`.
 
 ### In the config file
 
@@ -224,6 +228,7 @@ npm test               # unit tests (vitest)
 npm run build          # dist/index.js
 npm run check:package  # what npm would publish
 npm run watch          # rebuild on change, with a source map
+npm run site           # the website (site/), built into _site/
 ```
 
 CI (`.github/workflows/ci.yml`) runs the first four on Linux, macOS and Windows for every pull request and every push to `main`. Releases are published to npm from version tags: see [doc/RELEASING.md](doc/RELEASING.md).
