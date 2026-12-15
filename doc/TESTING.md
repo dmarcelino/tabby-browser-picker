@@ -86,6 +86,15 @@ Run the same day, the same way, with the plugin rebuilt after that change. The m
 
 Not checked in Tabby: a right-click before the first detection has finished, and a browser that is itself named "Default browser" (unit tests only).
 
+### Buttons next to a text field keep their width
+
+Run the same day in the same Tabby. On the settings page, with one added browser and one argument, the card was narrowed to 230 px by script.
+
+| Check | Result |
+|---|---|
+| **Move up**, **Move down** and both **Remove** buttons are as wide as their text | pass |
+| The same buttons without the fix, at that width: the text is cut off (**Remove** 39 px wide for 71 px of content) | reproduced |
+
 ### Notes
 
 - The script's simulated hover was unreliable: xterm sometimes reported no hovered link for the same mouse position, mostly after switching tabs, and the script retried. Whether this also happens with a hand-held mouse was not checked. The README describes the related limit ("A link that has only just appeared").

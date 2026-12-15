@@ -55,16 +55,16 @@ import { AddedBrowser, currentSettings, storedBrowsers } from '../settings'
     <div class="d-flex mb-2">
       <input class="form-control me-2" type="text" placeholder="Name" aria-label="Name"
              [ngModel]="browser.name" (ngModelChange)="setField(i, 'name', $event)">
-      <button class="btn btn-secondary me-1" type="button" title="Move up" aria-label="Move up" [disabled]="i === 0" (click)="moveBrowser(i, -1)">↑</button>
-      <button class="btn btn-secondary me-1" type="button" title="Move down" aria-label="Move down" [disabled]="i === browsers.length - 1" (click)="moveBrowser(i, 1)">↓</button>
-      <button class="btn btn-danger" type="button" (click)="removeBrowser(i)">Remove</button>
+      <button class="btn btn-secondary flex-shrink-0 me-1" type="button" title="Move up" aria-label="Move up" [disabled]="i === 0" (click)="moveBrowser(i, -1)">↑</button>
+      <button class="btn btn-secondary flex-shrink-0 me-1" type="button" title="Move down" aria-label="Move down" [disabled]="i === browsers.length - 1" (click)="moveBrowser(i, 1)">↓</button>
+      <button class="btn btn-danger flex-shrink-0" type="button" (click)="removeBrowser(i)">Remove</button>
     </div>
     <input class="form-control mb-2" type="text" placeholder="Program, e.g. firefox or C:\\Program Files\\Mozilla Firefox\\firefox.exe" aria-label="Program"
            [ngModel]="browser.program" (ngModelChange)="setField(i, 'program', $event)">
     <div class="d-flex mb-2" *ngFor="let arg of browser.args; let j = index; trackBy: trackByIndex">
       <input class="form-control me-2" type="text" placeholder="Argument" aria-label="Argument"
              [ngModel]="arg" (ngModelChange)="setArg(i, j, $event)">
-      <button class="btn btn-secondary" type="button" (click)="removeArg(i, j)">Remove</button>
+      <button class="btn btn-secondary flex-shrink-0" type="button" (click)="removeArg(i, j)">Remove</button>
     </div>
     <button class="btn btn-link p-0" type="button" (click)="addArg(i)">Add argument</button>
     <div class="text-warning mt-2" *ngIf="!browser.program.trim()">Not in the menu yet: enter a program.</div>
