@@ -1,7 +1,8 @@
 // Checks what `npm pack` would publish. Reads the output of `npm pack --json` (or
 // `npm pack --dry-run --json`) on stdin and exits non-zero, with one line per problem,
 // unless the package holds exactly the files below. Used by `npm run check:package`
-// (CI, local). Adapted from tabby-drop-n-paste's scripts/check-package.mjs (MIT).
+// (CI, local) and by .github/workflows/release.yml on the tarball it publishes.
+// Adapted from tabby-drop-n-paste's scripts/check-package.mjs (MIT).
 
 const EXPECTED = [
     'LICENSE',

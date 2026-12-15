@@ -10,6 +10,38 @@ const __dirname = url.fileURLToPath(new URL('.', import.meta.url))
 // package.json is the only place the version is written.
 const { version } = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8'))
 
+// Fails the build when code from an npm package ends up in dist/index.js. Everything
+// the plugin uses from npm must come from Tabby at runtime (see `externals`). Bundling a
+// package has to be a deliberate change that also ships its licence notice.
+// Same guard as in tabby-tomux.
+class NoBundledPackagesPlugin {
+    apply (compiler) {
+        const { Compilation, WebpackError } = compiler.webpack
+        compiler.hooks.thisCompilation.tap('NoBundledPackages', compilation => {
+            compilation.hooks.processAssets.tap({ name: 'NoBundledPackages', stage: Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL }, () => {
+                const packages = new Map()
+                const visit = m => {
+                    if (m.modules) { m.modules.forEach(visit) } // concatenated modules
+                    const match = /[\\/]node_modules[\\/]((?:@[^\\/]+[\\/])?[^\\/]+)[\\/](?!.*[\\/]node_modules[\\/])/.exec(m.resource || '')
+                    if (match) {
+                        const name = match[1].replace(/\\/g, '/')
+                        if (!packages.has(name)) { packages.set(name, m.resource) }
+                    }
+                }
+                for (const chunk of compilation.chunks) {
+                    for (const m of compilation.chunkGraph.getChunkModulesIterable(chunk)) { visit(m) }
+                }
+                for (const [name, resource] of packages) {
+                    compilation.errors.push(new WebpackError(
+                        `npm package ${name} would be bundled into the plugin (${path.relative(__dirname, resource)}). ` +
+                        'Load it from Tabby at runtime (webpack `externals`), or bundle it deliberately and ship its licence notice.',
+                    ))
+                }
+            })
+        })
+    }
+}
+
 // `npm run build` makes the production bundle (not minified, no source map).
 // `npm run watch` passes --mode development and gets a source map.
 export default (_env, argv) => {
@@ -66,6 +98,7 @@ export default (_env, argv) => {
                 jitMode: true,
             }),
             new webpack.DefinePlugin({ __BROWSER_PICKER_VERSION__: JSON.stringify(version) }),
+            new NoBundledPackagesPlugin(),
         ],
     }
 }
