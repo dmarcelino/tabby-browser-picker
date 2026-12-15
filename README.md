@@ -2,6 +2,8 @@
 
 A plugin for [Tabby](https://github.com/Eugeny/tabby), the terminal. Right-click a link in a terminal and choose which browser opens it, instead of always the system default.
 
+![The terminal context menu with an entry for each browser](doc/images/context-menu.png)
+
 - Installed browsers are detected automatically.
 - You can add your own browsers, for example one with a specific profile.
 - You set the order in which the browsers are listed.
