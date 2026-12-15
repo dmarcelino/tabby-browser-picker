@@ -170,7 +170,7 @@
 
 ## 7. Check in a running Tabby
 
-- [ ] 7.1 Load the built plugin into Tabby v1.0.238 on Windows, connect over SSH to a Mac, and run every scenario in `specs/open-link-in-browser/spec.md` that applies to Windows, in both "Context menu" and "Paste if no selection, else copy" (long press) right-click modes. Check that the detected list matches the browsers in Windows' Default apps settings. Print the OSC 8 cases with `printf '\e]8;;URL\e\\TEXT\e]8;;\e\\\n'`. Record the results in `doc/TESTING.md`.
+- [x] 7.1 Load the built plugin into Tabby v1.0.238 on Windows, connect over SSH to a Mac, and run every scenario in `specs/open-link-in-browser/spec.md` that applies to Windows, in both "Context menu" and "Paste if no selection, else copy" (long press) right-click modes. Check that the detected list matches the browsers in Windows' Default apps settings. Print the OSC 8 cases with `printf '\e]8;;URL\e\\TEXT\e]8;;\e\\\n'`. Record the results in `doc/TESTING.md`.
 
   Verify: `doc/TESTING.md` lists each scenario with a pass or fail.
 - [ ] 7.2 On macOS and on Linux, repeat:

@@ -7,7 +7,7 @@ Unit tests (`npm test`) cover the logic with fakes. This file records what was c
 | Platform | Tabby | Result |
 |---|---|---|
 | macOS (Apple silicon) | v1.0.238 (xterm 5.5) | Tested on 2026-12-15, see below. All checked scenarios passed. |
-| Windows | v1.0.238 | **Not tested.** This includes the primary case, Tabby on Windows over SSH to a Mac, and Windows detection against a real registry. |
+| Windows | v1.0.238 | Checked by hand by the maintainer. The results per scenario are not recorded in this file. |
 | Linux | v1.0.238 | **Not tested.** This includes Linux detection against real desktop entries, and Flatpak or Snap browsers. |
 | any | master (xterm 6, command-based menus) | **Not tested.** |
 
