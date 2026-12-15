@@ -11,6 +11,15 @@ import { BrowserSelectSettingsTabComponent } from './browserSelectSettingsTab.co
 const EDGE = { id: 'win:Microsoft Edge', name: 'Microsoft Edge', program: 'C:\\e\\msedge.exe', args: [URL_ARG], source: 'HKLM\\SOFTWARE\\Clients\\StartMenuInternet\\Microsoft Edge' }
 const FIREFOX = { id: 'win:Firefox', name: 'Firefox', program: 'C:\\f\\firefox.exe', args: [URL_ARG], source: 'HKLM\\SOFTWARE\\Clients\\StartMenuInternet\\Firefox' }
 
+const BRAVE = { id: 'win:Brave', name: 'Brave', program: 'C:\\b\\brave.exe', args: [URL_ARG], source: 'HKLM\\SOFTWARE\\Clients\\StartMenuInternet\\Brave' }
+const A = { name: 'A', program: 'a', args: [] }
+const B = { name: 'B', program: 'b', args: [] }
+
+/** The names of the rows, in the order shown. */
+function names (component: BrowserSelectSettingsTabComponent): string[] {
+    return component.rows.map(row => row.browser.name)
+}
+
 function setup (browserSelect?: any): { component: BrowserSelectSettingsTabComponent, config: any, detection: any, zone: any } {
     const config = { store: browserSelect === undefined ? {} : { browserSelect }, save: vi.fn(async () => undefined) }
     const changed = new Subject<void>()
@@ -29,12 +38,121 @@ function setup (browserSelect?: any): { component: BrowserSelectSettingsTabCompo
 }
 
 describe('BrowserSelectSettingsTabComponent', () => {
-    it('lists the detected browsers by name', () => {
-        expect(setup().component.detected.map(x => x.name)).toEqual(['Firefox', 'Microsoft Edge'])
+    it('lists the detected browsers by name when nothing is stored', () => {
+        expect(names(setup().component)).toEqual(['Firefox', 'Microsoft Edge'])
+    })
+
+    it('lists the rows in the stored order, with unplaced detected browsers last', () => {
+        const { component } = setup({ browsers: [{ detected: EDGE.id }, A] })
+        expect(names(component)).toEqual(['Microsoft Edge', 'A', 'Firefox'])
+        expect(component.rows.map(row => row.kind)).toEqual(['detected', 'added', 'detected'])
+    })
+
+    it('lists only the added browsers while detection is off', () => {
+        const { component } = setup({ detection: { enabled: false, hidden: [] }, browsers: [{ detected: EDGE.id }, A] })
+        expect(names(component)).toEqual(['A'])
+    })
+
+    it('moving a detected browser up places all shown detected browsers and swaps the two', () => {
+        const { component, config } = setup({ browsers: [] })
+        component.moveRow(1, -1)
+        expect(config.store.browserSelect.browsers).toEqual([{ detected: EDGE.id }, { detected: FIREFOX.id }])
+        expect(names(component)).toEqual(['Microsoft Edge', 'Firefox'])
+        expect(config.save).toHaveBeenCalledTimes(1)
+    })
+
+    it('moves an added browser between two detected browsers', () => {
+        const { component, config } = setup({ browsers: [A] })
+        expect(names(component)).toEqual(['A', 'Firefox', 'Microsoft Edge'])
+        component.moveRow(0, 1)
+        expect(config.store.browserSelect.browsers).toEqual([{ detected: FIREFOX.id }, A, { detected: EDGE.id }])
+        expect(names(component)).toEqual(['Firefox', 'A', 'Microsoft Edge'])
+    })
+
+    it('puts a browser that is detected after a move last', () => {
+        const { component, detection } = setup({ browsers: [] })
+        component.moveRow(1, -1)
+        detection.browsers = [BRAVE, EDGE, FIREFOX]
+        expect(names(component)).toEqual(['Microsoft Edge', 'Firefox', 'Brave'])
+    })
+
+    it('adds a browser as the last row, after the detected browsers', () => {
+        const { component, config } = setup({ browsers: [] })
+        component.addBrowser()
+        expect(config.store.browserSelect.browsers).toEqual([{ detected: FIREFOX.id }, { detected: EDGE.id }, { name: '', program: '', args: [] }])
+        expect(component.rows.map(row => row.kind)).toEqual(['detected', 'detected', 'added'])
+    })
+
+    it('lists browsers that are detected after a browser was added, with detection off or not finished, after it', () => {
+        for (const start of [{ detection: { enabled: false, hidden: [] }, browsers: [] }, { browsers: [] }]) {
+            const { component, config, detection } = setup(start)
+            // Not finished yet: no result. Off: the page shows no detected browser.
+            detection.browsers = start.detection ? detection.browsers : []
+            component.addBrowser()
+            component.setField(0, 'name', 'Firefox Dev')
+            expect(config.store.browserSelect.browsers).toEqual([{ name: 'Firefox Dev', program: '', args: [] }])
+
+            detection.browsers = [EDGE, FIREFOX]
+            component.setDetectionEnabled(true)
+            expect(names(component)).toEqual(['Firefox Dev', 'Firefox', 'Microsoft Edge'])
+        }
+    })
+
+    it('keeps a placement whose browser is not detected where it is when other rows move', () => {
+        const { component, config } = setup({ browsers: [{ detected: EDGE.id }, { detected: 'win:Gone' }, A, { detected: FIREFOX.id }] })
+        expect(names(component)).toEqual(['Microsoft Edge', 'A', 'Firefox'])
+        component.moveRow(2, -1)
+        expect(config.store.browserSelect.browsers).toEqual([{ detected: EDGE.id }, { detected: 'win:Gone' }, { detected: FIREFOX.id }, A])
+        component.moveRow(0, 1)
+        expect(config.store.browserSelect.browsers).toEqual([{ detected: FIREFOX.id }, { detected: 'win:Gone' }, { detected: EDGE.id }, A])
+        expect(names(component)).toEqual(['Firefox', 'Microsoft Edge', 'A'])
+    })
+
+    it('moves the added browsers that are shown while detection is off, and keeps the placements', () => {
+        const { component, config } = setup({ detection: { enabled: false, hidden: [] }, browsers: [{ detected: EDGE.id }, A, { detected: FIREFOX.id }, B] })
+        component.moveRow(1, -1)
+        expect(config.store.browserSelect.browsers).toEqual([{ detected: EDGE.id }, B, { detected: FIREFOX.id }, A])
+    })
+
+    it('ignores a move of the first row up, of the last row down, and of a row that does not exist', () => {
+        const { component, config } = setup({ browsers: [A] })
+        component.moveRow(0, -1)
+        component.moveRow(2, 1)
+        component.moveRow(7, -1)
+        component.moveRow(-1, 1)
+        expect(config.store.browserSelect.browsers).toEqual([A])
+        expect(config.save).not.toHaveBeenCalled()
+    })
+
+    it('writes no placements when hiding, showing, editing or removing', () => {
+        const { component, config } = setup({ detection: { enabled: true, hidden: [] }, browsers: [A, B] })
+        component.setHidden(EDGE.id, true)
+        component.setHidden(EDGE.id, false)
+        component.setField(0, 'name', 'A2')
+        component.addArg(0)
+        component.setArg(0, 0, '%u')
+        component.removeArg(0, 0)
+        component.removeBrowser(1)
+        expect(config.store.browserSelect.browsers).toEqual([{ ...A, name: 'A2' }])
+        expect(config.save).toHaveBeenCalledTimes(7)
+    })
+
+    it('edits and removes an added browser by its place in the stored list, and never a placement', () => {
+        const { component, config } = setup({ browsers: [{ detected: EDGE.id }, A] })
+        component.setField(1, 'name', 'A2')
+        component.setField(0, 'name', 'not a browser')
+        component.addArg(0)
+        component.removeBrowser(0)
+        component.removeBrowser(5)
+        expect(config.store.browserSelect.browsers).toEqual([{ detected: EDGE.id }, { ...A, name: 'A2' }])
+        expect(config.save).toHaveBeenCalledTimes(1)
+        component.removeBrowser(1)
+        expect(config.store.browserSelect.browsers).toEqual([{ detected: EDGE.id }])
     })
 
     it('adds a browser and edits its fields', () => {
-        const { component, config } = setup({ detection: { enabled: true, hidden: [] }, browsers: [] })
+        const { component, config, detection } = setup({ detection: { enabled: true, hidden: [] }, browsers: [] })
+        detection.browsers = []
         component.addBrowser()
         expect(config.store.browserSelect.browsers).toEqual([{ name: '', program: '', args: [] }])
         component.setField(0, 'name', 'Edge Beta')
@@ -49,7 +167,7 @@ describe('BrowserSelectSettingsTabComponent', () => {
             args: ['--profile-directory=Work', '%u'],
         }])
         expect(config.save).toHaveBeenCalledTimes(7)
-        expect(currentSettings(config).browsers.map(x => x.name)).toEqual(['Edge Beta'])
+        expect(currentSettings(config).browsers).toMatchObject([{ name: 'Edge Beta' }])
     })
 
     it('removes an argument and a browser', () => {
@@ -61,23 +179,6 @@ describe('BrowserSelectSettingsTabComponent', () => {
         expect(config.store.browserSelect.browsers[0].args).toEqual(['-x', '%u'])
         component.removeBrowser(0)
         expect(config.store.browserSelect.browsers).toEqual([{ name: 'B', program: 'b', args: [] }])
-        expect(config.save).toHaveBeenCalledTimes(2)
-    })
-
-    it('reorders browsers and ignores a move past either end', () => {
-        const { component, config } = setup({ browsers: [
-            { name: 'A', program: 'a', args: [] },
-            { name: 'B', program: 'b', args: [] },
-            { name: 'C', program: 'c', args: [] },
-        ] })
-        const names = (): string[] => config.store.browserSelect.browsers.map((x: any) => x.name)
-        component.moveBrowser(0, 1)
-        expect(names()).toEqual(['B', 'A', 'C'])
-        component.moveBrowser(2, -1)
-        expect(names()).toEqual(['B', 'C', 'A'])
-        component.moveBrowser(0, -1)
-        component.moveBrowser(2, 1)
-        expect(names()).toEqual(['B', 'C', 'A'])
         expect(config.save).toHaveBeenCalledTimes(2)
     })
 
@@ -126,7 +227,7 @@ describe('BrowserSelectSettingsTabComponent', () => {
             component.addBrowser()
             expect(config.store.browserSelect).toEqual({
                 detection: { enabled: true, hidden: ['win:Microsoft Edge'] },
-                browsers: [{ name: '', program: '', args: [] }],
+                browsers: [{ detected: FIREFOX.id }, { detected: EDGE.id }, { name: '', program: '', args: [] }],
             })
         }
     })

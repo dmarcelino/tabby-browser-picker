@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This repo is `tabby-browser-select`, a Tabby plugin: an Angular module that Tabby loads at runtime. Right-click a link in a terminal and **Open in ›** lets you choose which browser opens it, instead of always the system default. Installed browsers are detected automatically, and users can add their own. User-facing behaviour and setup are in `README.md`.
+This repo is `tabby-browser-select`, a Tabby plugin: an Angular module that Tabby loads at runtime. Right-click a link in a terminal and the menu lists the installed browsers (**Open in Firefox**, …), so you choose which one opens it, instead of always the system default. Installed browsers are detected automatically, and users can add their own. User-facing behaviour and setup are in `README.md`.
 Upstream: https://github.com/Eugeny/tabby. Its docs are thin, so for APIs read its source (tabby-core, tabby-terminal, tabby-linkifier) or the typings in `node_modules/tabby-*`. For link detection read xterm's `src/browser/Linkifier.ts` and `OscLinkProvider.ts` in `node_modules/@xterm/xterm`. For how plugins resolve modules Tabby ships, read Tabby's `app/src/plugins.ts`.
 
 The repo is being built by the OpenSpec change `add-open-in-browser-menu`. The commands below exist once its group 1 tasks are done.
@@ -43,7 +43,7 @@ The repo is being built by the OpenSpec change `add-open-in-browser-menu`. The c
 - The plugin must work on every OS Tabby runs on (Windows, macOS, Linux). Don't assume a POSIX shell, a path separator or an installed browser. Browsers are detected on, and start on, the machine running Tabby, even for links in SSH sessions.
 - Browser detection (`src/detect/`):
   - Runs in the background, uses only asynchronous file and process calls, and never makes the context menu wait.
-  - Results stay in memory. Only the user's choices (detection on or off, hidden browser IDs, added browsers) go in the config.
+  - Results stay in memory. Only the user's choices (detection on or off, hidden browser IDs, added browsers, the order of the browsers) go in the config.
   - Each platform has its own detector and its own parsers. Keep each one testable on every OS with fakes, so Windows detection is tested in CI on Linux and macOS too.
 - Never change what a normal click on a link does. If a link can't be handled, leave the menu as Tabby built it.
 - The version is written only in `package.json`. webpack passes it to the bundle as `__BROWSER_SELECT_VERSION__`. Never write it anywhere else.

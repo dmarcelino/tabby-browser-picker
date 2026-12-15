@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('tabby-core', () => ({ ConfigProvider: class ConfigProvider {} }))
 
-import { BrowserSelectConfigProvider, currentSettings, storedBrowsers } from './settings'
+import { BrowserSelectConfigProvider, currentSettings, isPlacement, storedList } from './settings'
 
 const DEFAULTS = { detection: { enabled: true, hidden: [] }, browsers: [] }
 
@@ -46,7 +46,7 @@ describe('currentSettings', () => {
             { name: '  ', program: '/usr/bin/chromium', args: [] },
             { program: 'open', args: [] },
         ] } }
-        expect(currentSettings({ store }).browsers.map(x => x.name)).toEqual(['firefox.exe', 'chromium', 'open'])
+        expect(currentSettings({ store }).browsers).toMatchObject([{ name: 'firefox.exe' }, { name: 'chromium' }, { name: 'open' }])
     })
 
     it('treats non-array args as no arguments', () => {
@@ -55,7 +55,56 @@ describe('currentSettings', () => {
             { name: 'B', program: 'b' },
             { name: 'C', program: 'c', args: ['--ok', 7, null, '%u'] },
         ] } }
-        expect(currentSettings({ store }).browsers.map(x => x.args)).toEqual([[], [], ['--ok', '%u']])
+        expect(currentSettings({ store }).browsers).toMatchObject([{ args: [] }, { args: [] }, { args: ['--ok', '%u'] }])
+    })
+
+    it('reads a placement of a detected browser, and leaves the added browser next to it as it is', () => {
+        const store = { browserSelect: { browsers: [
+            { detected: 'win:Microsoft Edge' },
+            { name: 'Firefox Dev', program: 'firefox-dev', args: ['%u'] },
+        ] } }
+        expect(currentSettings({ store }).browsers).toEqual([
+            { detected: 'win:Microsoft Edge' },
+            { name: 'Firefox Dev', program: 'firefox-dev', args: ['%u'] },
+        ])
+    })
+
+    it('keeps only the ID of a placement', () => {
+        const store = { browserSelect: { browsers: [{ detected: 'mac:/Applications/Safari.app', name: 'Safari', program: 'open', extra: 1 }] } }
+        expect(currentSettings({ store }).browsers).toEqual([{ detected: 'mac:/Applications/Safari.app' }])
+    })
+
+    it('reads an entry with an empty or non-string detected as an added browser', () => {
+        const store = { browserSelect: { browsers: [
+            { detected: '', name: 'A', program: 'a', args: [] },
+            { detected: 7, name: 'B', program: 'b', args: [] },
+            { detected: null },
+        ] } }
+        expect(currentSettings({ store }).browsers).toEqual([
+            { name: 'A', program: 'a', args: [] },
+            { name: 'B', program: 'b', args: [] },
+        ])
+    })
+
+    it('gives an empty list for a missing or invalid browsers value', () => {
+        for (const browsers of [undefined, null, 'firefox', { detected: 'win:Firefox' }, 3]) {
+            expect(currentSettings({ store: { browserSelect: { browsers } } }).browsers).toEqual([])
+        }
+    })
+
+    it('reads the config example of the README as two placements and one added browser', () => {
+        // The same values as "In the config file" in README.md.
+        const store = { browserSelect: {
+            detection: { enabled: true, hidden: ['win:IEXPLORE.EXE'] },
+            browsers: [
+                { detected: 'win:Microsoft Edge' },
+                { name: 'Firefox (work)', program: 'C:\\Program Files\\Mozilla Firefox\\firefox.exe', args: ['-P', 'work'] },
+                { detected: 'win:Google Chrome' },
+            ],
+        } }
+        const settings = currentSettings({ store })
+        expect(settings.browsers.map(isPlacement)).toEqual([true, false, true])
+        expect(settings).toEqual(store.browserSelect)
     })
 
     it('treats a non-array hidden list as nothing hidden', () => {
@@ -74,9 +123,14 @@ describe('currentSettings', () => {
     })
 })
 
-describe('storedBrowsers', () => {
+describe('storedList', () => {
     it('keeps entries the settings page is still editing', () => {
         const store = { browserSelect: { browsers: [{ name: '', program: '', args: [] }, { name: 'X', program: 3 }] } }
-        expect(storedBrowsers({ store })).toEqual([{ name: '', program: '', args: [] }, { name: 'X', program: '', args: [] }])
+        expect(storedList({ store })).toEqual([{ name: '', program: '', args: [] }, { name: 'X', program: '', args: [] }])
+    })
+
+    it('keeps placements where they are', () => {
+        const store = { browserSelect: { browsers: [{ name: '', program: '', args: [] }, { detected: 'linux:firefox.desktop' }, 'nonsense'] } }
+        expect(storedList({ store })).toEqual([{ name: '', program: '', args: [] }, { detected: 'linux:firefox.desktop' }])
     })
 })

@@ -9,7 +9,7 @@ Unit tests (`npm test`) cover the logic with fakes. This file records what was c
 | macOS (Apple silicon) | v1.0.238 (xterm 5.5) | Tested on 2026-12-15, see below. All checked scenarios passed. |
 | Windows | v1.0.238 | Checked by hand by the maintainer. The results per scenario are not recorded in this file. |
 | Linux | v1.0.238 | **Not tested.** This includes Linux detection against real desktop entries, and Flatpak or Snap browsers. |
-| any | master (xterm 6, command-based menus) | **Not tested.** |
+| any | master (xterm 6, command-based menus) | **Not tested.** How master lays out the plugin's entries (a separator above and below them, none between them) comes from reading Tabby's source, not from running it. |
 
 ## macOS, Tabby v1.0.238, 2026-12-15
 
@@ -26,6 +26,8 @@ Unit tests (`npm test`) cover the logic with fakes. This file records what was c
 
 ### Results
 
+These rows were recorded with the plugin as it was then: the browsers and **Copy link** were entries of an **Open in** submenu. Where a row says a link "gets **Open in**", the plugin's entries are now in the context menu itself. The menu as it is now is recorded under [Browsers listed directly](#browsers-listed-directly-in-one-order-change-list-browsers-directly).
+
 | Scenario (spec requirement) | Result |
 |---|---|
 | Plugin loads: `log.txt` has `browser-select plugin loaded v0.1.0` | pass |
@@ -39,8 +41,8 @@ Unit tests (`npm test`) cover the logic with fakes. This file records what was c
 | Pointer on blank space, nothing selected: no **Open in** | pass |
 | Selection `https://en.wikipedia.org/wiki/Tabby_(cat)`, pointer on blank space: **Open in** for the full URL (Selection fallback) | pass (earlier run) |
 | Selection `wiki https://en.wiki`, pointer on blank space: no **Open in** (Selection is not a single URL) | pass (earlier run) |
-| Menu contents and order: detected browsers by name, added browsers in their order, separator, **Copy link**; with the plugin as it was then, **Default browser** came first (Menu contents) | pass |
-| Position: **Open in** is its own section right after **Copy** and **Paste** | pass |
+| Menu contents and order, with the plugin as it was then: inside **Open in**, **Default browser** first, detected browsers by name, added browsers in their order, separator, **Copy link** (Menu contents). The order and the layout have changed since | pass |
+| Position: **Open in**, then the plugin's only entry, is its own section right after **Copy** and **Paste** | pass |
 | Tab header menu: nothing added | pass (earlier run) |
 | Right-click with Right click set to "Context menu" (press), on a plain URL and on an OSC 8 link: the menu Tabby builds contains **Open in** | pass |
 | Right-click with "Paste if no selection, else copy", held 450 ms: the menu Tabby builds contains **Open in** | pass |
@@ -72,7 +74,7 @@ Not checked on macOS: a browser in a subfolder of `/Applications` (unit tests on
 
 ### Default browser only when no other browser is listed (change `hide-redundant-default-browser`)
 
-Run the same day, the same way, with the plugin rebuilt after that change. The menu was read for a hovered OSC 8 link.
+Run the same day, the same way, with the plugin rebuilt after that change. The menu was read for a hovered OSC 8 link. The expected menus below are the entries of the **Open in** submenu the plugin had then. The entry is now **Open in default browser**, in the context menu itself.
 
 | State | Expected menu | Result |
 |---|---|---|
@@ -94,6 +96,52 @@ Run the same day in the same Tabby. On the settings page, with one added browser
 |---|---|
 | **Move up**, **Move down** and both **Remove** buttons are as wide as their text | pass |
 | The same buttons without the fix, at that width: the text is cut off (**Remove** 39 px wide for 71 px of content) | reproduced |
+
+### Browsers listed directly, in one order (change `list-browsers-directly`)
+
+Run on 2026-12-15 with the plugin rebuilt after that change (`npm run build`, version 0.1.0), in the released Tabby v1.0.238 app on macOS.
+
+How it differs from the runs above:
+
+- Tabby ran as a separate instance with its own data folder, empty at the start, in a temporary folder (`--user-data-dir`), with this checkout linked into that folder's `plugins/node_modules`. Tabby's normal data folder was not used.
+- The script recorded more and ran less. Nothing in this section started a browser or changed the clipboard:
+  - `PlatformService.popupContextMenu` recorded the menu Tabby was about to show. **Nobody looked at the native menu.** The separators below are the items Tabby passed to it.
+  - `child_process.spawn` recorded the plugin's calls and started nothing.
+  - `PlatformService.openExternal` and `setClipboard` recorded their argument and did nothing.
+- Hovering and right-clicking were mouse events sent to the window. The settings page was operated through its rendered buttons, switches and fields, and one screenshot of it was looked at.
+- Detected on the machine: Google Chrome and Safari. The three added browsers had made-up programs (`firefox-dev`, `msedge-beta`, `brave-nightly`).
+
+| Check | Result |
+|---|---|
+| The plugin loads from the separate data folder: `log.txt` has `browser-select plugin loaded v0.1.0` | pass |
+| Right-click on blank space: the menu Tabby builds has none of the plugin's entries | pass |
+| Hovered plain URL, two detected browsers, nothing stored: after **Paste** and a separator come **Open in Google Chrome**, **Open in Safari**, **Copy link**, then a separator. No separator between the three, and no **Open in** submenu (Menu contents, A group of its own) | pass |
+| Hovered OSC 8 link: the same entries, for the link's address | pass |
+| **Open in Safari** and **Open in Google Chrome** chosen: the plugin called `spawn` with `/usr/bin/open`, `-a`, the application and the address as one argument, `shell: false` (Open in a detected browser) | pass, the call was recorded and not run |
+| **Copy link** chosen: `setClipboard` was called with the address (Copy link) | pass, recorded only |
+| The settings page shows one **Browsers** list: each detected browser with its path, the arrow buttons and its switch. **Move up** is disabled on the first row and **Move down** on the last | pass |
+| **Move up** on Safari: the page shows Safari, Google Chrome, and the config holds a `detected` entry for each, in that order (Detected browser moved to the top) | pass |
+| **Add browser**: the new card is the last row and says "Not in the menu yet: enter a program." until a program is typed. In the config it comes after the two `detected` entries (Browser added on the settings page) | pass |
+| **Move up** on the added browser: it is between Safari and Google Chrome on the page and in the config (Added browser moved between detected browsers) | pass |
+| Five browsers, after adding two more: **Open in Safari**, **Open in Firefox Dev**, **Open in** with all five in the order of the page, **Copy link** (More than four browsers) | pass |
+| Chosen there: the direct entry **Open in Firefox Dev**, and **Brave Nightly** and **Google Chrome** in the submenu. Each time the plugin called `spawn` with that browser's program and the address (Browser chosen in the submenu) | pass, the calls were recorded and not run |
+| Google Chrome hidden on the page: the next menu has the four other browsers as direct entries and no submenu (Back to four browsers) | pass |
+| After quitting and starting Tabby again: Google Chrome is still hidden, and the page and the menu have the same order | pass |
+| Google Chrome shown again: the menu has the five-browser layout, with Google Chrome third as before (Hidden browser keeps its place) | pass |
+| **Remove** on the three added browsers: the page and the config hold the two `detected` entries | pass |
+| Detection turned off, none added: the page lists no browser, the config keeps the two `detected` entries, and the menu has **Open in default browser** and **Copy link** | pass |
+| **Open in default browser** chosen: `openExternal` was called with the address (Open in default browser) | pass, recorded only: no browser was opened |
+| Detection turned on again: the page and the menu list Safari, then Google Chrome (Detection turned off and on again) | pass |
+| Nothing from the plugin in `log.txt` besides the "loaded" lines | pass |
+
+Not checked in Tabby for this change:
+
+- How the native menu draws the group. Tabby passed two separators in a row where a neighbouring plugin section was empty, as it does without this plugin, and nobody looked at how they are drawn.
+- A real browser start, the real clipboard and the real default browser with this build. The code that does these was not changed.
+- A browser detected later going to the end of the list, an entry for a browser that is not detected, and two browsers with the same name (unit tests only).
+- Windows, Linux and Tabby master.
+
+Seen during the run, not caused by this change and not checked further: with the menu replaced by a recorder, the release of the right button reached xterm, and Tabby's own link handler asked to open the link (`openExternal` was called once per simulated right-click on a link, and recorded). In normal use the native menu is open at that moment. Whether a right-click on a link also opens it in normal use was not checked by hand.
 
 ### Notes
 

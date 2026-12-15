@@ -1,13 +1,15 @@
 import { Component, NgZone, OnDestroy, OnInit } from '@angular/core'
 import { Subscription } from 'rxjs'
 import { ConfigService } from 'tabby-core'
+import { BrowserRow, browserRows } from '../browserOrder'
 import { BrowserDetectionService } from '../detect/service'
-import type { DetectedBrowser } from '../detect/types'
-import { AddedBrowser, currentSettings, storedBrowsers } from '../settings'
+import { AddedBrowser, currentSettings, isPlacement, StoredEntry, storedList } from '../settings'
 
 /**
- * The plugin's settings page: the detected browsers (show or hide each one,
- * turn detection off, detect again) and the browsers the user added.
+ * The plugin's settings page: detection (on or off, detect again) and one
+ * list of the browsers, detected and added, in the order of the menu. Each
+ * row can be moved, a detected browser can be hidden, and an added browser
+ * can be edited or removed.
  * Every change is written with `config.save()`; the menu reads the settings
  * on each right-click, so changes apply at once.
  */
@@ -15,10 +17,10 @@ import { AddedBrowser, currentSettings, storedBrowsers } from '../settings'
     template: `
 <h3 class="mb-3">Browser Select</h3>
 <p class="text-muted">
-  Right-click a link in a terminal and choose <strong>Open in</strong> to pick the browser that opens it.
+  Right-click a link in a terminal and choose the browser that opens it.
 </p>
 
-<h4 class="mt-4 mb-3">Detected browsers</h4>
+<h4 class="mt-4 mb-3">Detection</h4>
 <div class="form-line">
   <div class="header">
     <div class="title">Detect installed browsers</div>
@@ -26,51 +28,58 @@ import { AddedBrowser, currentSettings, storedBrowsers } from '../settings'
   </div>
   <toggle [ngModel]="detectionEnabled" (ngModelChange)="setDetectionEnabled($event)"></toggle>
 </div>
-<ng-container *ngIf="detectionEnabled">
-  <div class="form-line">
-    <div class="header">
-      <div class="title">Installed browsers</div>
-      <div class="description" *ngIf="detection.detecting">Looking for browsers…</div>
-      <div class="description" *ngIf="!detection.detecting && !detected.length">No browsers were found. You can add yours below.</div>
-      <div class="description" *ngIf="!detection.detecting && detected.length">Turn a browser off to hide it from the menu</div>
-    </div>
-    <button class="btn btn-secondary" type="button" [disabled]="detection.detecting" (click)="detectAgain()">Detect again</button>
+<div class="form-line" *ngIf="detectionEnabled">
+  <div class="header">
+    <div class="title">Installed browsers</div>
+    <div class="description" *ngIf="detection.detecting">Looking for browsers…</div>
+    <div class="description" *ngIf="!detection.detecting && !detectedCount">No browsers were found. You can add yours below.</div>
+    <div class="description" *ngIf="!detection.detecting && detectedCount">The browsers that were found are in the list below</div>
   </div>
-  <div class="form-line" *ngFor="let browser of detected; trackBy: trackById">
-    <div class="header">
-      <div class="title">{{ browser.name }}</div>
-      <div class="description">{{ browser.source }}</div>
-    </div>
-    <toggle [ngModel]="!isHidden(browser.id)" (ngModelChange)="setHidden(browser.id, !$event)"></toggle>
-  </div>
-</ng-container>
+  <button class="btn btn-secondary" type="button" [disabled]="detection.detecting" (click)="detectAgain()">Detect again</button>
+</div>
 
-<h4 class="mt-4 mb-3">Your browsers</h4>
+<h4 class="mt-4 mb-3">Browsers</h4>
+<p class="text-muted">
+  The menu lists the browsers in this order. Use the arrows to move one.
+  With more than four browsers, the menu lists the first two, and all of them under <strong>Open in</strong>.
+  Turn a detected browser off to hide it from the menu.
+</p>
 <p class="text-muted">
   Add a browser that was not detected, or one with its own arguments, such as a profile.
   Put <code>%u</code> where the link goes; without it, the link is added as the last argument.
 </p>
-<div class="card mb-3" *ngFor="let browser of browsers; let i = index; trackBy: trackByIndex">
-  <div class="card-body">
-    <div class="d-flex mb-2">
-      <input class="form-control me-2" type="text" placeholder="Name" aria-label="Name"
-             [ngModel]="browser.name" (ngModelChange)="setField(i, 'name', $event)">
-      <button class="btn btn-secondary flex-shrink-0 me-1" type="button" title="Move up" aria-label="Move up" [disabled]="i === 0" (click)="moveBrowser(i, -1)">↑</button>
-      <button class="btn btn-secondary flex-shrink-0 me-1" type="button" title="Move down" aria-label="Move down" [disabled]="i === browsers.length - 1" (click)="moveBrowser(i, 1)">↓</button>
-      <button class="btn btn-danger flex-shrink-0" type="button" (click)="removeBrowser(i)">Remove</button>
+<ng-container *ngFor="let row of rows; let position = index; let last = last; trackBy: trackByIndex">
+  <div class="form-line" *ngIf="row.kind === 'detected'">
+    <div class="header">
+      <div class="title">{{ row.browser.name }}</div>
+      <div class="description">{{ row.browser.source }}</div>
     </div>
-    <input class="form-control mb-2" type="text" placeholder="Program, e.g. firefox or C:\\Program Files\\Mozilla Firefox\\firefox.exe" aria-label="Program"
-           [ngModel]="browser.program" (ngModelChange)="setField(i, 'program', $event)">
-    <div class="d-flex mb-2" *ngFor="let arg of browser.args; let j = index; trackBy: trackByIndex">
-      <input class="form-control me-2" type="text" placeholder="Argument" aria-label="Argument"
-             [ngModel]="arg" (ngModelChange)="setArg(i, j, $event)">
-      <button class="btn btn-secondary flex-shrink-0" type="button" (click)="removeArg(i, j)">Remove</button>
-    </div>
-    <button class="btn btn-link p-0" type="button" (click)="addArg(i)">Add argument</button>
-    <div class="text-warning mt-2" *ngIf="!browser.program.trim()">Not in the menu yet: enter a program.</div>
+    <button class="btn btn-secondary flex-shrink-0 me-1" type="button" title="Move up" aria-label="Move up" [disabled]="position === 0" (click)="moveRow(position, -1)">↑</button>
+    <button class="btn btn-secondary flex-shrink-0 me-3" type="button" title="Move down" aria-label="Move down" [disabled]="last" (click)="moveRow(position, 1)">↓</button>
+    <toggle [ngModel]="!isHidden(row.browser.id)" (ngModelChange)="setHidden(row.browser.id, !$event)"></toggle>
   </div>
-</div>
-<button class="btn btn-primary" type="button" (click)="addBrowser()">Add browser</button>
+  <div class="card my-3" *ngIf="row.kind === 'added'">
+    <div class="card-body">
+      <div class="d-flex mb-2">
+        <input class="form-control me-2" type="text" placeholder="Name" aria-label="Name"
+               [ngModel]="row.browser.name" (ngModelChange)="setField(row.index, 'name', $event)">
+        <button class="btn btn-secondary flex-shrink-0 me-1" type="button" title="Move up" aria-label="Move up" [disabled]="position === 0" (click)="moveRow(position, -1)">↑</button>
+        <button class="btn btn-secondary flex-shrink-0 me-1" type="button" title="Move down" aria-label="Move down" [disabled]="last" (click)="moveRow(position, 1)">↓</button>
+        <button class="btn btn-danger flex-shrink-0" type="button" (click)="removeBrowser(row.index)">Remove</button>
+      </div>
+      <input class="form-control mb-2" type="text" placeholder="Program, e.g. firefox or C:\\Program Files\\Mozilla Firefox\\firefox.exe" aria-label="Program"
+             [ngModel]="row.browser.program" (ngModelChange)="setField(row.index, 'program', $event)">
+      <div class="d-flex mb-2" *ngFor="let arg of row.browser.args; let j = index; trackBy: trackByIndex">
+        <input class="form-control me-2" type="text" placeholder="Argument" aria-label="Argument"
+               [ngModel]="arg" (ngModelChange)="setArg(row.index, j, $event)">
+        <button class="btn btn-secondary flex-shrink-0" type="button" (click)="removeArg(row.index, j)">Remove</button>
+      </div>
+      <button class="btn btn-link p-0" type="button" (click)="addArg(row.index)">Add argument</button>
+      <div class="text-warning mt-2" *ngIf="!row.browser.program.trim()">Not in the menu yet: enter a program.</div>
+    </div>
+  </div>
+</ng-container>
+<button class="btn btn-primary mt-3" type="button" (click)="addBrowser()">Add browser</button>
 `,
 })
 export class BrowserSelectSettingsTabComponent implements OnInit, OnDestroy {
@@ -95,18 +104,16 @@ export class BrowserSelectSettingsTabComponent implements OnInit, OnDestroy {
         return currentSettings(this.config).detection.enabled
     }
 
-    /** The detected browsers, by name, as the menu orders them. */
-    get detected (): DetectedBrowser[] {
-        return [...this.detection.browsers].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
+    /**
+     * The browsers in the order of the menu. Unlike the menu, the page also
+     * shows hidden browsers and added browsers that have no program yet.
+     */
+    get rows (): BrowserRow[] {
+        return browserRows(storedList(this.config), this.detection.browsers, this.detectionEnabled)
     }
 
-    /** The added browsers as stored, including entries that are not complete yet. */
-    get browsers (): AddedBrowser[] {
-        return storedBrowsers(this.config)
-    }
-
-    trackById (_index: number, browser: DetectedBrowser): string {
-        return browser.id
+    get detectedCount (): number {
+        return this.detection.browsers.length
     }
 
     trackByIndex (index: number): number {
@@ -133,42 +140,83 @@ export class BrowserSelectSettingsTabComponent implements OnInit, OnDestroy {
         this.writeDetection({ hidden: hidden ? [...others, id] : others })
     }
 
+    /** Adds an empty browser as the last row. */
     addBrowser (): void {
-        this.writeBrowsers([...this.browsers, { name: '', program: '', args: [] }])
+        this.writeList([...this.placed().list, { name: '', program: '', args: [] }])
     }
 
+    /** Removes the added browser at `index` of the stored list. */
     removeBrowser (index: number): void {
-        this.writeBrowsers(this.browsers.filter((_, i) => i !== index))
+        const list = storedList(this.config)
+        if (list[index] && !isPlacement(list[index])) {
+            this.writeList(list.filter((_, i) => i !== index))
+        }
     }
 
-    moveBrowser (index: number, delta: -1 | 1): void {
-        const browsers = this.browsers
-        const target = index + delta
-        if (index < 0 || index >= browsers.length || target < 0 || target >= browsers.length) {
+    /**
+     * Moves the row at `position` of `rows` one row up or down, by swapping
+     * the two entries in the stored list. Entries that are not shown, such
+     * as the placement of a browser that is not detected now, stay where
+     * they are.
+     */
+    moveRow (position: number, delta: -1 | 1): void {
+        const { list, indexes } = this.placed()
+        const target = position + delta
+        if (!Number.isInteger(position) || position < 0 || position >= indexes.length || target < 0 || target >= indexes.length) {
             return
         }
-        [browsers[index], browsers[target]] = [browsers[target], browsers[index]]
-        this.writeBrowsers(browsers)
+        const from = indexes[position]
+        const to = indexes[target];
+        [list[from], list[to]] = [list[to], list[from]]
+        this.writeList(list)
     }
 
     setField (index: number, field: 'name' | 'program', value: string): void {
-        this.writeBrowsers(this.browsers.map((browser, i) => i === index ? { ...browser, [field]: value } : browser))
+        this.editBrowser(index, browser => ({ ...browser, [field]: value }))
     }
 
     addArg (index: number): void {
-        this.writeBrowsers(this.browsers.map((browser, i) => i === index ? { ...browser, args: [...browser.args, ''] } : browser))
+        this.editBrowser(index, browser => ({ ...browser, args: [...browser.args, ''] }))
     }
 
     setArg (index: number, argIndex: number, value: string): void {
-        this.writeBrowsers(this.browsers.map((browser, i) => i === index
-            ? { ...browser, args: browser.args.map((arg, j) => j === argIndex ? value : arg) }
-            : browser))
+        this.editBrowser(index, browser => ({ ...browser, args: browser.args.map((arg, j) => j === argIndex ? value : arg) }))
     }
 
     removeArg (index: number, argIndex: number): void {
-        this.writeBrowsers(this.browsers.map((browser, i) => i === index
-            ? { ...browser, args: browser.args.filter((_, j) => j !== argIndex) }
-            : browser))
+        this.editBrowser(index, browser => ({ ...browser, args: browser.args.filter((_, j) => j !== argIndex) }))
+    }
+
+    /**
+     * The stored list with a placement added for every detected browser that
+     * is shown and has none, and for each row its index in that list. The
+     * placements are added in the order shown, so the order does not change.
+     * Moving a row or adding a browser starts from this list: from then on
+     * the rows keep their places, and a browser detected later goes last.
+     */
+    private placed (): { list: StoredEntry[], indexes: number[] } {
+        const list = storedList(this.config)
+        const indexes = this.rows.map(row => {
+            if (row.kind === 'added') {
+                return row.index
+            }
+            if (row.index !== null) {
+                return row.index
+            }
+            list.push({ detected: row.browser.id })
+            return list.length - 1
+        })
+        return { list, indexes }
+    }
+
+    /** Changes the added browser at `index` of the stored list. */
+    private editBrowser (index: number, change: (browser: AddedBrowser) => AddedBrowser): void {
+        const list = storedList(this.config)
+        const entry = list[index]
+        if (entry && !isPlacement(entry)) {
+            list[index] = change(entry)
+            this.writeList(list)
+        }
     }
 
     /** The stored section, created or repaired if it is missing or not an object. */
@@ -194,8 +242,8 @@ export class BrowserSelectSettingsTabComponent implements OnInit, OnDestroy {
         void this.config.save()
     }
 
-    private writeBrowsers (browsers: AddedBrowser[]): void {
-        this.section().browsers = browsers
+    private writeList (list: StoredEntry[]): void {
+        this.section().browsers = list
         void this.config.save()
     }
 }

@@ -1,9 +1,10 @@
 # tabby-browser-select
 
-A plugin for [Tabby](https://github.com/Eugeny/tabby), the terminal. Right-click a link in a terminal and **Open in ›** lets you choose which browser opens it, instead of always the system default.
+A plugin for [Tabby](https://github.com/Eugeny/tabby), the terminal. Right-click a link in a terminal and choose which browser opens it, instead of always the system default.
 
 - Installed browsers are detected automatically.
 - You can add your own browsers, for example one with a specific profile.
+- You set the order in which the browsers are listed.
 - **Copy link** copies the whole link, without selecting it first.
 - A normal click on a link works exactly as before.
 
@@ -12,19 +13,27 @@ It works with Tabby on Windows, macOS and Linux.
 ## Using it
 
 1. Point at a link in a terminal. Tabby underlines it.
-2. Right-click. The context menu has an **Open in** entry, right after **Copy** and **Paste**.
+2. Right-click. The context menu has an entry for each browser, right after **Copy** and **Paste**.
 3. Choose where the link goes:
 
 | Entry | What it does |
 |---|---|
-| A detected browser | Starts that browser with the link. Detected browsers are listed by name. |
-| One of your browsers | Starts the program you configured, with your arguments. They are listed in the order you set. |
-| **Default browser** | Opens the link in the system default browser, the same way a click does. It is listed only when no other browser is. |
+| **Open in _browser_** | Starts that browser with the link. For a browser you added, it starts the program you configured, with your arguments. |
+| **Open in ›** | Lists every browser. It is there only when more than four browsers are listed. |
+| **Open in default browser** | Opens the link in the system default browser, the same way a click does. It is listed only when no browser is. |
 | **Copy link** | Puts the link on the clipboard, in the same form a browser would get. |
 
-**Default browser** is left out as soon as the menu lists a browser, because it would repeat one of the other entries, or a plain click on the link. It appears when nothing was detected (or every detected browser is hidden, or detection is off) and you added no browser of your own.
+These entries are a group of their own in the menu, with a separator above and below.
 
-If two entries have the same name, the second one is shown as **Firefox (2)**, the third as **Firefox (3)**, and so on.
+How many browsers get their own entry:
+
+- **Up to four browsers:** each one has its own entry, **Open in Firefox** for example.
+- **More than four:** the first two have their own entry. **Open in ›** lists them all, the first two included, so every browser has one fixed place there. To get back to one entry per browser, hide the browsers you don't use ([Settings for detection](#settings-for-detection)).
+- **None:** **Open in default browser**. This is the case when nothing was detected (or every detected browser is hidden, or detection is off) and you added no browser of your own. As soon as a browser is listed, this entry is left out, because it would repeat one of the other entries, or a plain click on the link.
+
+The browsers are listed in the order you set on the settings page: see [The order of the browsers](#the-order-of-the-browsers).
+
+If two browsers have the same name, the second one is shown as **Firefox (2)**, the third as **Firefox (3)**, and so on.
 
 ### On Windows: set right-click to "Context menu"
 
@@ -40,18 +49,18 @@ The browser and the clipboard get the link in its normalized form. A space in th
 
 ## Limits
 
-- **Only `http://` and `https://` links.** File paths, IP addresses and links with another scheme (`ssh://`, `file://`, …) get no **Open in** entry. Tabby handles them as before. Text without a scheme, such as `www.example.com`, is not a link for this plugin.
-- **Where a link ends is decided by Tabby.** Tabby's link pattern stops at brackets and at some other characters such as `$`. For `https://en.wikipedia.org/wiki/Tabby_(cat)`, Tabby underlines `https://en.wikipedia.org/wiki/Tabby_`, and that is what a click and **Open in** both use. To open the full link, select it all and right-click somewhere that is not a link.
+- **Only `http://` and `https://` links.** File paths, IP addresses and links with another scheme (`ssh://`, `file://`, …) get none of the plugin's entries. Tabby handles them as before. Text without a scheme, such as `www.example.com`, is not a link for this plugin.
+- **Where a link ends is decided by Tabby.** Tabby's link pattern stops at brackets and at some other characters such as `$`. For `https://en.wikipedia.org/wiki/Tabby_(cat)`, Tabby underlines `https://en.wikipedia.org/wiki/Tabby_`, and that is what a click and the plugin's entries both use. To open the full link, select it all and right-click somewhere that is not a link.
 - **Programs that track the mouse** (vim, or tmux with mouse mode on) receive the right-click themselves, so Tabby shows no menu while they run.
-- **A link that has only just appeared** may not be known to the terminal yet when you right-click it. If **Open in** is missing, right-click again.
+- **A link that has only just appeared** may not be known to the terminal yet when you right-click it. If the browser entries are missing, right-click again.
 - **Browsers run on the computer where Tabby runs.** That is also true for links in an SSH session: the browsers of the remote machine are neither detected nor started.
-- **If a Tabby update changes how the terminal exposes its links,** the plugin can no longer read the link under the pointer. It then uses the selection only, writes one line to Tabby's log, and shows no error. Select the link and right-click to keep using **Open in**.
-- **The default browser has no entry of its own when other browsers are listed.** If your default browser was detected, choose it by name. If it was not, or you hid it, click the link as usual. For a selected link that can't be clicked, use **Copy link** and paste it into the browser, or add the browser under **Your browsers**.
+- **If a Tabby update changes how the terminal exposes its links,** the plugin can no longer read the link under the pointer. It then uses the selection only, writes one line to Tabby's log, and shows no error. Select the link and right-click to keep using the browser entries.
+- **The default browser has no entry of its own when other browsers are listed.** If your default browser was detected, choose it by name. If it was not, or you hid it, click the link as usual. For a selected link that can't be clicked, use **Copy link** and paste it into the browser, or [add the browser yourself](#adding-your-own-browsers).
 - **The plugin starts the browser and does not watch it afterwards.** If a browser's program starts but then fails by itself, no notification appears. The exception is a browser detected on macOS: those are started through `open`, and if `open` reports a failure, for example because the application was removed, you get the notification.
 
 ## Detected browsers
 
-When Tabby starts, the plugin looks for installed browsers in the background. The menu never waits for this: until detection has finished, it lists your own browsers and **Copy link**, or **Default browser** and **Copy link** if you added none. The result is kept in memory only and is found again at every start.
+When Tabby starts, the plugin looks for installed browsers in the background. The menu never waits for this: until detection has finished, it lists your own browsers and **Copy link**, or **Open in default browser** and **Copy link** if you added none. The result is kept in memory only and is found again at every start.
 
 | System | Where it looks | What it lists |
 |---|---|---|
@@ -65,7 +74,7 @@ Left out:
 - **macOS:** applications anywhere else, including deeper subfolders.
 - **Linux:** entries with `Hidden=true` or `NoDisplay=true`, browsers that run in a terminal (`Terminal=true`, such as Lynx), entries whose `TryExec` program is not found, and desktop entries outside the folders above. Flatpak and Snap browsers are found when their export folders are in `XDG_DATA_DIRS`, which their installers normally arrange.
 
-Any of these can be added by hand under **Your browsers**.
+Any of these can be [added by hand](#adding-your-own-browsers).
 
 Detection can also list something that is not really a browser, such as a browser-picker app. Hide it.
 
@@ -73,15 +82,31 @@ Detection can also list something that is not really a browser, such as a browse
 
 Open **Settings → Browser Select**.
 
-- **Detect installed browsers** turns detection on or off. When it is off, the plugin does not look for browsers, and the menu lists only your own browsers and **Copy link**, or **Default browser** and **Copy link** if you added none.
+- **Detect installed browsers** turns detection on or off. When it is off, the plugin does not look for browsers, and the menu lists only your own browsers and **Copy link**, or **Open in default browser** and **Copy link** if you added none. The places you gave the detected browsers are kept for when you turn it on again.
 - **Detect again** looks for browsers again, for example after installing one. It is not needed after a restart.
-- Each detected browser is listed with its name, where it was found, and a switch. Turn the switch off to hide the browser from the menu. It stays hidden after detecting again, after a restart, and if the browser is reinstalled.
+- Each detected browser is in the **Browsers** list with its name, where it was found, and a switch. Turn the switch off to hide the browser from the menu. It stays hidden after detecting again, after a restart, and if the browser is reinstalled. A hidden browser keeps its place in the list.
 
 If something can't be read during detection, the browsers it would have provided are left out and Tabby's log gets one line about it. No error is shown. On Windows, the registry is read through a module that Tabby ships (`windows-native-registry`); if it can't be loaded, no browsers are detected there. In both cases your own browsers keep working.
 
-## Your browsers
+## The order of the browsers
 
-Under **Settings → Browser Select → Your browsers**, **Add browser** adds an entry. Changes apply to the next right-click; there is no need to restart Tabby.
+**Settings → Browser Select → Browsers** is one list of the detected browsers and the ones you added. The menu lists the browsers in the order of this list. The arrow buttons move a browser up or down. Changes apply to the next right-click; there is no need to restart Tabby.
+
+The order matters most with more than four browsers, because only the first two then get an entry of their own.
+
+Where a browser is before you move anything:
+
+- **Detected browsers** are listed by name.
+- **A browser you add** on the settings page goes to the end of the list as it is shown at that moment.
+- **A browser detected later**, for example one you install afterwards, goes to the end of the list. If several are new, they are listed by name.
+- **If you add a browser while detection is off, or before it has finished** after Tabby starts, the list does not show the detected browsers yet. They count as detected later: when they appear, they come after the browser you added. Move it down if you want it last.
+- **A config file that holds only browsers you added**, such as one written by an earlier version of the plugin or by hand, lists those first, followed by the detected browsers by name.
+
+The first time you move a browser or add one, the plugin stores the place of every detected browser in the list at that moment. A browser keeps its place when it is hidden, when detection is turned off and on again, and when it is uninstalled and later installed again.
+
+## Adding your own browsers
+
+Under **Settings → Browser Select → Browsers**, **Add browser** adds an entry at the end of the list.
 
 | Field | Meaning |
 |---|---|
@@ -89,7 +114,7 @@ Under **Settings → Browser Select → Your browsers**, **Add browser** adds an
 | **Program** | The program to start: a full path, or a name that is found on `PATH`. An entry without a program is not listed in the menu. |
 | **Arguments** | The program's arguments, one per field, in order. Do not add quotes around an argument: each field is passed as one argument, also when it contains spaces. |
 
-The arrow buttons change the order, and **Remove** deletes the entry.
+The arrow buttons move the entry in the list, and **Remove** deletes it.
 
 **Where the link goes:** each `%u` in an argument is replaced by the link. If no argument contains `%u`, the link is added as the last argument.
 
@@ -114,18 +139,27 @@ browserSelect:
   detection:
     enabled: true
     hidden:
-      - 'win:Microsoft Edge'
+      - 'win:IEXPLORE.EXE'
   browsers:
+    - detected: 'win:Microsoft Edge'
     - name: Firefox (work)
       program: 'C:\Program Files\Mozilla Firefox\firefox.exe'
       args: ['-P', 'work']
+    - detected: 'win:Google Chrome'
 ```
 
-`hidden` holds the IDs of the detected browsers you hid: `win:` and the registry key name, `mac:` and the application's path, or `linux:` and the desktop file ID.
+`browsers` is the list of the settings page, in its order. It has two kinds of entry:
+
+- An entry with `name`, `program` and `args` is a browser you added.
+- An entry with `detected` gives a detected browser its place in the list. It holds the browser's ID.
+
+A detected browser without an entry comes after the list. An entry for a browser that is not detected on this computer is ignored and left in the file, so the same config file can be used on several computers.
+
+`hidden` holds the IDs of the detected browsers you hid. An ID is `win:` and the registry key name, `mac:` and the application's path, or `linux:` and the desktop file ID.
 
 ## If a browser does not start
 
-When a browser's program can't be started, a notification says **Could not start _name_:** followed by the system's reason, and the terminal keeps working. For a browser detected on macOS that is no longer there, the reason is `/usr/bin/open exited with code 1`. Check the program path in **Your browsers**. For a detected browser that was uninstalled, **Detect again** removes it.
+When a browser's program can't be started, a notification says **Could not start _name_:** followed by the system's reason, and the terminal keeps working. For a browser detected on macOS that is no longer there, the reason is `/usr/bin/open exited with code 1`. For a browser you added, check its program in the **Browsers** list. For a detected browser that was uninstalled, **Detect again** removes it.
 
 ## Security
 

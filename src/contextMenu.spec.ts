@@ -47,14 +47,13 @@ describe('OpenInContextMenu', () => {
         launch.launchBrowser.mockReset()
     })
 
-    it('returns the Open in submenu for a terminal tab with a link', async () => {
+    it('returns the entries themselves, not a submenu, for a terminal tab with a link', async () => {
         const { provider, platform } = setup()
         const items = await provider.getItems(terminalTab(URL))
-        expect(items).toHaveLength(1)
-        expect(items[0].label).toBe('Open in')
-        expect(items[0].submenu!.map(x => x.label ?? '---')).toEqual(['Firefox', '---', 'Copy link'])
+        expect(items.map(x => x.label)).toEqual(['Open in Firefox', 'Copy link'])
+        expect(items.some(x => x.submenu || x.type === 'separator')).toBe(false)
 
-        items[0].submenu![2].click!()
+        items[1].click!()
         expect(platform.setClipboard).toHaveBeenCalledWith({ text: URL })
         expect(platform.openExternal).not.toHaveBeenCalled()
     })
@@ -62,16 +61,28 @@ describe('OpenInContextMenu', () => {
     it('offers the default browser when nothing is detected or added', async () => {
         const { provider, platform } = setup({}, [])
         const items = await provider.getItems(terminalTab(URL))
-        expect(items[0].submenu!.map(x => x.label ?? '---')).toEqual(['Default browser', '---', 'Copy link'])
+        expect(items.map(x => x.label)).toEqual(['Open in default browser', 'Copy link'])
 
-        items[0].submenu![0].click!()
+        items[0].click!()
         expect(platform.openExternal).toHaveBeenCalledWith(URL)
+    })
+
+    it('adds the Open in submenu next to two direct entries when more than four browsers are listed', async () => {
+        const browsers = ['Edge', 'Chrome', 'Firefox', 'Brave', 'Vivaldi'].map(name => ({ name, program: name.toLowerCase(), args: [] }))
+        const { provider } = setup({ browserSelect: { browsers } }, [])
+        const items = await provider.getItems(terminalTab(URL))
+        expect(items.map(x => x.label)).toEqual(['Open in Edge', 'Open in Chrome', 'Open in', 'Copy link'])
+        expect(items[2].submenu!.map(x => x.label)).toEqual(['Edge', 'Chrome', 'Firefox', 'Brave', 'Vivaldi'])
+
+        items[2].submenu![2].click!()
+        expect(launch.launchBrowser.mock.calls[0][0]).toMatchObject({ name: 'Firefox', program: 'firefox' })
+        expect(launch.launchBrowser.mock.calls[0][1]).toBe(URL)
     })
 
     it('starts the chosen browser and reports a failure through a notification', async () => {
         const { provider, notifications, zone } = setup()
         const items = await provider.getItems(terminalTab(URL))
-        items[0].submenu![0].click!()
+        items[0].click!()
         expect(launch.launchBrowser).toHaveBeenCalledTimes(1)
         const [launcher, url, deps] = launch.launchBrowser.mock.calls[0]
         expect(launcher).toMatchObject({ name: 'Firefox', program: '/usr/bin/open' })
@@ -83,8 +94,11 @@ describe('OpenInContextMenu', () => {
     })
 
     it('uses the selection when no link is hovered', async () => {
-        const items = await setup().provider.getItems(terminalTab(undefined, 'https://example.com/selected'))
-        expect(items).toHaveLength(1)
+        const { provider, platform } = setup()
+        const items = await provider.getItems(terminalTab(undefined, 'https://example.com/selected'))
+        expect(items.map(x => x.label)).toEqual(['Open in Firefox', 'Copy link'])
+        items[1].click!()
+        expect(platform.setClipboard).toHaveBeenCalledWith({ text: 'https://example.com/selected' })
     })
 
     it('returns nothing for a terminal tab without a link', async () => {
@@ -120,6 +134,9 @@ describe('OpenInContextMenu', () => {
         const { provider } = setup(store)
         store.browserSelect.browsers = [{ name: 'Edge Beta', program: 'msedge-beta', args: [] }]
         const items = await provider.getItems(terminalTab(URL))
-        expect(items[0].submenu!.map(x => x.label ?? '---')).toEqual(['Firefox', 'Edge Beta', '---', 'Copy link'])
+        expect(items.map(x => x.label)).toEqual(['Open in Edge Beta', 'Open in Firefox', 'Copy link'])
+
+        store.browserSelect.browsers = [{ detected: FIREFOX.id }, { name: 'Edge Beta', program: 'msedge-beta', args: [] }]
+        expect((await provider.getItems(terminalTab(URL))).map(x => x.label)).toEqual(['Open in Firefox', 'Open in Edge Beta', 'Copy link'])
     })
 })

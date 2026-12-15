@@ -4,13 +4,15 @@ import { BaseTerminalTabComponent } from 'tabby-terminal'
 import { BrowserDetectionService } from './detect/service'
 import { launchBrowser } from './launch'
 import { findLink } from './linkSource'
-import { buildOpenInItems, OPEN_IN_LABEL } from './menu'
+import { buildOpenInItems } from './menu'
 import { currentSettings } from './settings'
 
 /**
- * Adds "Open in" to the terminal's context menu when a web link is under the
- * pointer or selected. In every other case it adds nothing, and it never
- * throws, so the menu Tabby built stays as it is.
+ * Adds the plugin's entries ("Open in <browser>" and "Copy link") to the
+ * terminal's context menu when a web link is under the pointer or selected.
+ * Tabby sets them apart from the other entries as a group of their own. In
+ * every other case it adds nothing, and it never throws, so the menu Tabby
+ * built stays as it is.
  */
 @Injectable()
 export class OpenInContextMenu extends TabContextMenuItemProvider {
@@ -40,7 +42,7 @@ export class OpenInContextMenu extends TabContextMenuItemProvider {
             if (!url) {
                 return []
             }
-            const items = buildOpenInItems(url, currentSettings(this.config), this.detection.browsers, {
+            return buildOpenInItems(url, currentSettings(this.config), this.detection.browsers, {
                 openDefault: link => this.platform.openExternal(link),
                 copy: link => this.platform.setClipboard({ text: link }),
                 launch: (launcher, link) => launchBrowser(launcher, link, {
@@ -48,10 +50,9 @@ export class OpenInContextMenu extends TabContextMenuItemProvider {
                     notifyError: message => this.zone.run(() => this.notifications.error(message)),
                 }),
             })
-            return [{ label: OPEN_IN_LABEL, submenu: items }]
         } catch (error) {
             try {
-                this.log.warn('Could not build the Open in menu:', error)
+                this.log.warn('Could not build the menu entries:', error)
             } catch { /* nothing more to do */ }
             return []
         }

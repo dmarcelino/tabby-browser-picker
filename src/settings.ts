@@ -7,13 +7,30 @@ export interface AddedBrowser {
     args: string[]
 }
 
+/** Gives a detected browser its place in the list, as stored in the config. */
+export interface DetectedPlacement {
+    /** The detected browser's ID. */
+    detected: string
+}
+
+/**
+ * One entry of the stored list `browserSelect.browsers`. The order of the
+ * list is the order of the browsers.
+ */
+export type StoredEntry = AddedBrowser | DetectedPlacement
+
+export function isPlacement (entry: StoredEntry): entry is DetectedPlacement {
+    return 'detected' in entry
+}
+
 export interface BrowserSelectSettings {
     detection: {
         enabled: boolean
         /** IDs of detected browsers the user hid. */
         hidden: string[]
     }
-    browsers: AddedBrowser[]
+    /** The stored list, in order: the added browsers that can be started, and the placements. */
+    browsers: StoredEntry[]
 }
 
 /** Defaults for the plugin's `browserSelect` config section (design Decision 7). */
@@ -59,20 +76,23 @@ function fileName (program: string): string {
 }
 
 /**
- * The added browsers exactly as the settings page edits them: every entry is
- * kept, including ones without a program yet, with invalid fields replaced by
- * empty ones.
+ * The stored list exactly as the settings page edits it. An entry with a
+ * non-empty string `detected` places a detected browser. Every other entry is
+ * an added browser, kept even without a program yet, with invalid fields
+ * replaced by empty ones.
  */
-export function storedBrowsers (config: ConfigLike): AddedBrowser[] {
+export function storedList (config: ConfigLike): StoredEntry[] {
     const browsers = section(config).browsers
     if (!Array.isArray(browsers)) {
         return []
     }
-    return browsers.filter(isRecord).map(entry => ({
-        name: typeof entry.name === 'string' ? entry.name : '',
-        program: typeof entry.program === 'string' ? entry.program : '',
-        args: strings(entry.args),
-    }))
+    return browsers.filter(isRecord).map((entry): StoredEntry => typeof entry.detected === 'string' && entry.detected
+        ? { detected: entry.detected }
+        : {
+            name: typeof entry.name === 'string' ? entry.name : '',
+            program: typeof entry.program === 'string' ? entry.program : '',
+            args: strings(entry.args),
+        })
 }
 
 /**
@@ -84,10 +104,13 @@ export function storedBrowsers (config: ConfigLike): AddedBrowser[] {
  */
 export function currentSettings (config: ConfigLike): BrowserSelectSettings {
     const detection = section(config).detection
-    const browsers = storedBrowsers(config)
-        .map(entry => ({ ...entry, name: entry.name.trim(), program: entry.program.trim() }))
-        .filter(entry => entry.program)
-        .map(entry => ({ ...entry, name: entry.name || fileName(entry.program) }))
+    const browsers = storedList(config).flatMap((entry): StoredEntry[] => {
+        if (isPlacement(entry)) {
+            return [entry]
+        }
+        const program = entry.program.trim()
+        return program ? [{ ...entry, name: entry.name.trim() || fileName(program), program }] : []
+    })
     return {
         detection: {
             enabled: isRecord(detection) && typeof detection.enabled === 'boolean' ? detection.enabled : true,
