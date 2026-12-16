@@ -1,0 +1,53 @@
+<h1>How to open terminal links in a specific browser profile</h1>
+
+<p class="lede">To open a link from the terminal in your work profile, the browser has to be told which profile to use. In <a href="https://tabby.sh/">Tabby</a>, the <a href="/">tabby-browser-picker</a> plugin does that: add the browser once with its profile, and <strong>Open in Chrome (work)</strong> is an entry in the menu when you right-click a link.</p>
+
+<div class="actions">
+  <a class="button" href="/#install">Install the plugin</a>
+  <a href="/">What it does</a>
+</div>
+
+<h2 id="why">Why choosing the browser isn’t enough</h2>
+
+<p>A profile is a separate identity inside one browser, with its own logins, cookies, history and extensions. Many people keep one for work and one for themselves. Both are the same browser, so setting a default browser can’t tell them apart, and a work link can end up in your personal profile, at a login page.</p>
+
+<p>The plugin detects each installed browser once, not once for each profile. A profile is something you add yourself.</p>
+
+<h2 id="steps">Add a profile to the menu</h2>
+
+<ol>
+  <li><a href="/#install">Install the plugin</a> and restart Tabby.</li>
+  <li>Find the name of the profile’s folder. In Chrome, open <code>chrome://version</code> in that profile and look at <strong>Profile Path</strong>. The last part is the name, such as <code>Profile 1</code> or <code>Default</code>.</li>
+  <li>In Tabby, open <strong>Settings → Browser Picker</strong> and click <strong>Add browser</strong>.</li>
+  <li>Fill in the fields as below. Put each argument in its own field, without quotes, even if it contains spaces.</li>
+  <li>Right-click a link and choose the new entry. If it is under <strong>Open in ›</strong>, move it up in the list to give it an entry of its own.</li>
+</ol>
+
+<h3 id="chrome-macos">Chrome on macOS</h3>
+
+<div class="table-scroll">
+<table>
+  <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Name</strong></td><td><code>Chrome (work)</code>, or any name you like</td></tr>
+    <tr><td><strong>Program</strong></td><td><code>/Applications/Google Chrome.app/Contents/MacOS/Google Chrome</code></td></tr>
+    <tr><td><strong>Arguments</strong></td><td><code>--profile-directory=Profile 1</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>This was tried with Chrome closed, and with Chrome already open in another profile. Both times the link opened in the chosen profile.</p>
+
+<p>Use the program inside the application, as above, and not <code>open</code>. <code>open</code> reads <code>--profile-directory</code> as an option of its own and stops with an error.</p>
+
+<h3 id="other-browsers">Other browsers and systems</h3>
+
+<p>The steps are the same: enter the browser’s own program, and the argument that browser uses to choose a profile, which its documentation gives. The plugin passes your arguments on as they are. <strong>On Windows</strong>, the program must be an <code>.exe</code>.</p>
+
+<h2 id="faq">Questions</h2>
+
+<div class="faq">
+{{faq}}
+</div>
+
+<p><a class="button" href="/#install">Install tabby-browser-picker</a></p>

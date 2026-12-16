@@ -161,6 +161,22 @@ What was not checked:
 - Starting a browser, **Copy link**, added browsers, hiding and ordering. The rename changed names only, and unit tests cover these.
 - Settings stored under the new config section. Nothing was changed on the settings page, and Tabby's config had no such section after the run.
 
+### Links opened in a browser profile (change `add-project-website`)
+
+Checked on macOS with Tabby v1.0.238 and Google Chrome 159 on 2026-12-15, plugin version 0.1.0 built with `npm run build`. Other systems and browsers were not tried.
+
+How it was run: a separate Tabby with its own empty data folder and this checkout linked in, driven by a script through its DevTools port. The two added browsers were in its config file. Chrome ran with a data folder of its own, with a personal (`Default`) and a work (`Profile 1`) profile, so each entry had `--user-data-dir`, `--no-first-run` and `--no-default-browser-check` as well as the arguments below. The right-click on an OSC 8 link was a real mouse event. `Menu.buildFromTemplate` was replaced to record the menu, and the entry's `click` handler was called. **Nobody looked at or clicked the native menu.** The plugin really started Chrome.
+
+Program: `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`. A pass means that a local web server got exactly one request for the link, and that the link is in the history of the chosen profile and not in the other one's.
+
+| Chosen entry's argument | Chrome before | Result |
+|---|---|---|
+| `--profile-directory=Profile 1` | not running | pass |
+| `--profile-directory=Profile 1` | running, with `Default` open | pass |
+| `--profile-directory=Default` | running, with both profiles open | pass |
+
+`open` can't be used for this: with `-P` or `--profile-directory=Profile 1` after `-a <application>`, `/usr/bin/open` stops with an "invalid option" or "unrecognized option" error.
+
 ### Notes
 
 - The script's simulated hover was unreliable: xterm sometimes reported no hovered link for the same mouse position, mostly after switching tabs, and the script retried. Whether this also happens with a hand-held mouse was not checked. The README describes the related limit ("A link that has only just appeared").

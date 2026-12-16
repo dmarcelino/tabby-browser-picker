@@ -1,0 +1,91 @@
+<h1>Choose which browser opens a link in Tabby</h1>
+
+<p class="lede"><strong>tabby-browser-picker</strong> is a free plugin for the <a href="https://tabby.sh/">Tabby</a> terminal. Right-click a link and the menu lists your installed browsers, so you choose which one opens it, instead of always the system default. A normal click works exactly as before.</p>
+
+<div class="actions">
+  <a class="button" href="#install">Install it in Tabby</a>
+  <a href="/open-terminal-links-browser-profile/">Need a specific profile?</a>
+</div>
+
+<figure class="demo">
+  <img src="/context-menu.png" width="868" height="360"
+       alt="The context menu of a link in a Tabby terminal: Copy, Paste, then Open in Google Chrome, Open in Microsoft Edge and Copy link">
+  <figcaption>Right-click a link: each browser has its own entry.</figcaption>
+</figure>
+
+<h2 id="what-it-does">What it does</h2>
+
+<p>Point at a link in a terminal and right-click. Right after <strong>Copy</strong> and <strong>Paste</strong>, the menu has:</p>
+
+<div class="table-scroll">
+<table>
+  <thead><tr><th scope="col">Entry</th><th scope="col">What it does</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Open in <em>browser</em></strong></td><td>Opens the link in that browser. There is one entry for each browser, up to four.</td></tr>
+    <tr><td><strong>Open in ›</strong></td><td>Lists every browser. It is there only when you have more than four; the first two then keep an entry of their own.</td></tr>
+    <tr><td><strong>Copy link</strong></td><td>Copies the whole link, without selecting it first.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>If no browser is listed, the menu has <strong>Open in default browser</strong> instead.</p>
+
+<h2 id="install">Install</h2>
+
+<ol>
+  <li>In Tabby, open <strong>Settings → Plugins</strong>.</li>
+  <li>Search for <code>tabby-browser-picker</code>. Tabby lists it as <code>browser-picker</code>, without the <code>tabby-</code> prefix.</li>
+  <li>Click <strong>Install</strong>, then restart Tabby.</li>
+  <li><strong>On Windows</strong>, go to <strong>Settings → Terminal → Right click</strong> and choose <strong>Context menu</strong>. By default, a short right-click there pastes or copies, and only a long press opens the menu.</li>
+</ol>
+
+<p>It works with Tabby on Windows, macOS and Linux.</p>
+
+<p class="note">To run your own build, see <a href="https://github.com/dmarcelino/tabby-browser-picker#installing-from-source">Installing from source</a>.</p>
+
+<h2 id="browsers">Your browsers, in your order</h2>
+
+<p>Installed browsers are detected automatically when Tabby starts. In <strong>Settings → Browser Picker</strong> you can:</p>
+
+<ul>
+  <li><strong>Put them in order.</strong> The menu lists the browsers in the order of this list.</li>
+  <li><strong>Hide the ones you don’t use.</strong> Each detected browser has a switch.</li>
+  <li><strong>Add your own.</strong> Any browser program, with its own arguments, for example to <a href="/open-terminal-links-browser-profile/">open links in your work profile</a>.</li>
+</ul>
+
+<h2 id="which-link">Which link is used</h2>
+
+<ul>
+  <li><strong>The link under the pointer</strong>: the one Tabby underlines, and the one a click would open.</li>
+  <li><strong>Links that a program embeds in its output</strong> (OSC 8 hyperlinks): the menu uses the link’s real address, not the text you see.</li>
+  <li><strong>Otherwise, the selection</strong>, if the selected text is exactly one <code>http://</code> or <code>https://</code> link.</li>
+</ul>
+
+<h2 id="limits">Limits</h2>
+
+<ul>
+  <li><strong>Only <code>http://</code> and <code>https://</code> links.</strong> File paths and other links, such as <code>ssh://</code>, are left to Tabby.</li>
+  <li><strong>Programs that track the mouse</strong>, such as vim, or tmux with mouse mode on, receive the right-click themselves, so Tabby shows no menu while they run.</li>
+  <li><strong>Where a link ends is decided by Tabby.</strong> It stops at brackets, for example. To open the full link, select it all and right-click somewhere that is not a link.</li>
+</ul>
+
+<p>The README has <a href="https://github.com/dmarcelino/tabby-browser-picker#limits">all the limits</a>.</p>
+
+<h2 id="security">Links are treated as untrusted</h2>
+
+<p>Links in a terminal can come from anywhere, including a remote machine. The browser is started directly, never through a shell, and the link is always passed as exactly one argument. A link never decides which program runs.</p>
+
+<h2 id="faq">Questions</h2>
+
+<div class="faq">
+{{faq}}
+</div>
+
+<h2 id="docs">Settings and more</h2>
+
+<ul>
+  <li><a href="https://github.com/dmarcelino/tabby-browser-picker#detected-browsers">Detected browsers</a>: where the plugin looks on each system, and what it leaves out.</li>
+  <li><a href="https://github.com/dmarcelino/tabby-browser-picker#adding-your-own-browsers">Adding your own browsers</a>: programs, arguments and the config file.</li>
+  <li><a href="https://github.com/dmarcelino/tabby-browser-picker#if-a-browser-does-not-start">If a browser does not start</a>.</li>
+  <li><a href="https://github.com/dmarcelino/tabby-browser-picker/issues">Report a bug or suggest an idea</a> on GitHub.</li>
+</ul>

@@ -7,10 +7,11 @@ Upstream: https://github.com/Eugeny/tabby. Its docs are thin, so for APIs read i
 - Install: `npm ci --ignore-scripts`
 - Build: `npm run build` (webpack, production mode → `dist/index.js`)
 - Watch: `npm run watch` (development mode, with source map)
-- Test: `npm test` (vitest, `src/**/*.spec.ts`)
+- Test: `npm test` (vitest, `src/**/*.spec.ts` and `site/**/*.spec.ts`)
 - Typecheck: `npm run typecheck`
 - Package check: `npm run check:package` (after a build). It fails unless `npm pack` would ship exactly `package.json`, `README.md`, `LICENSE` and `dist/index.js`.
 - Release: pushing a tag `vX.Y.Z` publishes to npm through `.github/workflows/release.yml`. See `doc/RELEASING.md`.
+- Website: `npm run site` builds `site/` into `_site/`. Links start with `/`, so preview it through a web server: `python3 -m http.server -d _site`. `.github/workflows/pages.yml` deploys it to `tabby-browser-picker.dariomarcelino.com` on pushes to `main` that touch `site/` or the screenshot. Pages, their metadata and FAQs are in `site/pages.mjs`, their bodies in `site/content/`. The screenshot is copied from `doc/images/` at build time; don't add a second copy. The build fails on a broken internal link or `#fragment`, or a repeated `id`.
 - Run in Tabby: link the repo into Tabby's user plugins folder as `plugins/node_modules/tabby-browser-picker`, then restart Tabby after each build.
   - macOS: `~/Library/Application Support/tabby/plugins/node_modules/` (`ln -s "$PWD" …`)
   - Linux: `~/.config/tabby/plugins/node_modules/` (`ln -s "$PWD" …`)
@@ -49,6 +50,7 @@ Upstream: https://github.com/Eugeny/tabby. Its docs are thin, so for APIs read i
 - Keep the package name `tabby-browser-picker`, the `tabby-plugin` keyword and the `author` field in `package.json`. Tabby silently skips a plugin without `author`.
 - Planned work goes through OpenSpec: `openspec/changes/`, using the `openspec-*` skills in `.agents/skills/`. Tick off tasks in the change's `tasks.md` as you finish them. The specs in `openspec/specs/` describe current behaviour.
 - User-visible behaviour, settings, limits and notification texts are documented in `README.md`. Update it in the same change as the code.
+- The website (`site/`) summarises `README.md`. A change to user-visible behaviour, settings or limits updates the site in the same change, with the same names for menu entries and settings. Don't state the plugin's version on it. The profile page gives commands only for combinations of browser and system recorded in `doc/TESTING.md`.
 - Public repo: no secrets, tokens, hostnames, internal URLs or personal paths in code, test fixtures, docs or commit messages. Machine-specific settings go in `.env.local`, which git ignores.
 - Don't bump the version or publish to npm unless asked.
 - Commit messages and PR titles you write follow Conventional Commits: `type(scope): description`.
