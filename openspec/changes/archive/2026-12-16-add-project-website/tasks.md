@@ -20,6 +20,7 @@ The references are `tabby-drop-n-paste` and `tabby-tomux`, checked out next to t
 - [x] 3.1 Try Chrome with a profile on macOS through the plugin (design D4), with Chrome closed and with it already running in another profile. This opens browser windows on the maintainer's computer, so ask first. Verify: the program, the arguments and both results are in `doc/TESTING.md`.
   - Note: 2026-12-15: passed in all three cases (Chrome closed, Chrome open in another profile, both profiles open). Run by a script in a separate Tabby, with a Chrome data folder of its own, so the maintainer's Chrome profiles weren't used.
 - [ ] 3.2 *(maintainer)* Try Chrome and Firefox with a profile on Windows in the same way. Verify: the results are in `doc/TESTING.md`, marked as reported by the maintainer. A combination that isn't tried is left off the page and doesn't hold up the other tasks.
+  - Note: skipped for now by the maintainer on 2026-12-15.
 - [x] 3.3 Write `site/content/open-terminal-links-browser-profile.html` with its metadata and FAQ, using only the combinations recorded in 3.1 and 3.2. Correct the profile examples in `README.md` if the results differ from them. Add tests for the profile page and for `sitemap.xml` and `robots.txt`. Verify: `npm test` passes, and each program and argument on the page is in `doc/TESTING.md`.
   - Note: written with Chrome on macOS only, because 3.2 isn't done. The README example was wrong for macOS: `open` rejects the profile arguments. Corrected. If 3.2 adds combinations, they go on the page then.
 
@@ -33,15 +34,20 @@ The references are `tabby-drop-n-paste` and `tabby-tomux`, checked out next to t
 - [x] 5.1 Look at both pages and the 404 page in a browser, at desktop width and 360 px, light and dark: layout, menu, links, no sideways scroll. Go through the header with the keyboard only. Verify: what was checked, and what wasn't, is noted under this task.
   - Note: 2026-12-15, headless Chrome 159: all three pages at 1280 and 360 px, light and dark. No sideways scroll and no broken images. With the keyboard, Tab reaches every header link, and Enter opens the **Tabby Plugins** menu. Screenshots looked at: both pages at 1280 px, the profile page at 360 px, the open menu at 360 px and the social image. Not checked: a real phone, a screen reader, other browsers.
 - [x] 5.2 Run `npm run typecheck`, `npm test`, `npm run build`, `npm run check:package`, `npm run site` and `openspec validate add-project-website --strict`. Verify: all pass, the build shows no new warnings, and the package still has the same four files.
-- [ ] 5.3 *(after confirmation)* Commit, push the branch and open the pull request. Verify: the three `Check (...)` jobs pass.
+- [x] 5.3 *(after confirmation)* Commit, push the branch and open the pull request. Verify: the three `Check (...)` jobs pass.
 
 ## 6. Go live
 
-- [ ] 6.1 *(after confirmation)* Turn on GitHub Pages with GitHub Actions as the source, and set the custom domain. Verify: `gh api repos/dmarcelino/tabby-browser-picker/pages` shows `build_type` `workflow` and the domain in `cname`.
-- [ ] 6.2 *(maintainer)* Add the DNS record: `CNAME`, `tabby-browser-picker` → `dmarcelino.github.io`. Verify: `dig +short tabby-browser-picker.dariomarcelino.com` shows `dmarcelino.github.io.`.
-- [ ] 6.3 *(maintainer)* When 0.1.0 is ready to be tagged (design D7), merge the pull request. Verify: the Pages workflow passes on `main`.
-- [ ] 6.4 *(after confirmation)* Once GitHub has issued the certificate, enforce HTTPS and set the repo's homepage URL to the site. Verify: `http://` redirects to `https://`; both pages, the images, `style.css`, `sitemap.xml` and `robots.txt` answer 200; an unknown address answers 404 with the site's own page.
-- [ ] 6.5 After 0.1.0 is published, check the site's npm link and follow the install steps as written. If the release doesn't follow on the same day, add the note from design D7 instead, and remove it after the release. Verify: the result is noted under this task.
+- [x] 6.1 *(after confirmation)* Turn on GitHub Pages with GitHub Actions as the source, and set the custom domain. Verify: `gh api repos/dmarcelino/tabby-browser-picker/pages` shows `build_type` `workflow` and the domain in `cname`.
+  - Note: 2026-12-15: the maintainer turned Pages on, and the custom domain was set after it.
+- [x] 6.2 *(maintainer)* Add the DNS record: `CNAME`, `tabby-browser-picker` → `dmarcelino.github.io`. Verify: `dig +short tabby-browser-picker.dariomarcelino.com` shows `dmarcelino.github.io.`.
+  - Note: 2026-12-15: added by Claude at the maintainer's request. It resolves to GitHub Pages.
+- [x] 6.3 *(maintainer)* When 0.1.0 is ready to be tagged (design D7), merge the pull request. Verify: the Pages workflow passes on `main`.
+  - Note: 2026-12-16: merged and deployed. Over http, every file the build produces is served and identical to a local build of the same commit, and an unknown address answers 404 with the site's page.
+- [x] 6.4 *(after confirmation)* Once GitHub has issued the certificate, enforce HTTPS and set the repo's homepage URL to the site. Verify: `http://` redirects to `https://`; both pages, the images, `style.css`, `sitemap.xml` and `robots.txt` answer 200; an unknown address answers 404 with the site's own page.
+  - Note: 2026-12-16: GitHub issued the certificate only after the custom domain was removed and added again, because it was first set before the DNS record existed. HTTPS is enforced and the homepage URL is set. Over https, every built file answers 200 and is identical to a local build, and an unknown address answers 404 with the site's page.
+- [x] 6.5 After 0.1.0 is published, check the site's npm link and follow the install steps as written. If the release doesn't follow on the same day, add the note from design D7 instead, and remove it after the release. Verify: the result is noted under this task.
+  - Note: 2026-12-16: 0.1.0 was published the same day, so the note from design D7 was not needed. The npm link points to the published package. The maintainer installed the plugin from Tabby on Windows and opened a link with it (reported by the maintainer, see `doc/TESTING.md`).
 
 ## Workflow follow-up
 
