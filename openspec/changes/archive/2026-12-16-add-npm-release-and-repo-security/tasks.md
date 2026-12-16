@@ -44,41 +44,57 @@ The references are `tabby-tomux` and `tabby-drop-n-paste`, checked out next to t
 ## 4. Pull request
 
 - [x] 4.1 Run `npm run typecheck`, `npm test`, `npm run build`, `npm run check:package` and `openspec validate add-npm-release-and-repo-security --strict`. Verify: all pass and the build shows no warnings.
-- [ ] 4.2 *(after confirmation)* Commit with Conventional Commits messages (for example `ci: publish to npm from version tags` and `chore: add dependabot updates and a security policy`), push the branch and open the pull request. Its description lists the settings that group 5 will change and says the change was not tested in a running Tabby, because `dist/index.js` is byte-identical (task 1.1). Verify: the three `Check (...)` jobs pass on the pull request.
-- [ ] 4.3 *(maintainer)* Merge the pull request. Verify: `ci.yml` passes on `main` at the merge commit.
+- [x] 4.2 *(after confirmation)* Commit with Conventional Commits messages (for example `ci: publish to npm from version tags` and `chore: add dependabot updates and a security policy`), push the branch and open the pull request. Its description lists the settings that group 5 will change and says the change was not tested in a running Tabby, because `dist/index.js` is byte-identical (task 1.1). Verify: the three `Check (...)` jobs pass on the pull request.
+  - Note: pull request #3. The three `Check (...)` jobs passed.
+- [x] 4.3 *(maintainer)* Merge the pull request. Verify: `ci.yml` passes on `main` at the merge commit.
+  - Note: merged on 2026-12-15 as `18f2f77`. `ci.yml` passed on it.
 
 ## 5. GitHub settings
 
 Each task shows the `gh api` call first and runs it only after a yes. The calls are in design D6.
 
-- [ ] 5.1 *(after confirmation)* Turn on Dependabot alerts and private vulnerability reporting. Verify: `GET vulnerability-alerts` returns 204 and `private-vulnerability-reporting` reports `enabled: true`.
-- [ ] 5.2 *(after confirmation)* Turn on CodeQL default setup with the languages `actions` and `javascript-typescript` and the `default` suite. Verify: `code-scanning/default-setup` reports `configured`, and the first CodeQL run completes. Show any finding to the maintainer before group 6.
-- [ ] 5.3 *(after confirmation)* Create the ruleset `main`. Verify: `gh api repos/dmarcelino/tabby-browser-picker/rules/branches/main` lists `deletion`, `non_fast_forward` and `required_status_checks` with the three `Check (...)` contexts, and the ruleset shows enforcement `active` with the admin bypass.
-- [ ] 5.4 *(after confirmation)* Create the ruleset `Release tags`. Verify: `gh api repos/dmarcelino/tabby-browser-picker/rulesets` lists it with target `tag` and enforcement `active`, and its conditions include `refs/tags/v*`.
-- [ ] 5.5 *(after confirmation)* Create the environment `npm` and its tag policy. Verify: `gh api repos/dmarcelino/tabby-browser-picker/environments/npm/deployment-branch-policies` lists one policy, `v*` of type `tag`, and the environment has no reviewers and no secrets.
-- [ ] 5.6 *(after confirmation)* Turn on delete branch on merge. Verify: the repo reports `delete_branch_on_merge: true`.
-- [ ] 5.7 *(after confirmation)* Only after task 4.3: turn on Dependabot security updates. Verify:
+- [x] 5.1 *(after confirmation)* Turn on Dependabot alerts and private vulnerability reporting. Verify: `GET vulnerability-alerts` returns 204 and `private-vulnerability-reporting` reports `enabled: true`.
+  - Note: 2026-12-16: read back from GitHub, both are on.
+- [x] 5.2 *(after confirmation)* Turn on CodeQL default setup with the languages `actions` and `javascript-typescript` and the `default` suite. Verify: `code-scanning/default-setup` reports `configured`, and the first CodeQL run completes. Show any finding to the maintainer before group 6.
+  - Note: 2026-12-16: read back from GitHub, configured with both languages and the default suite. The analyses of `main` have no findings.
+- [x] 5.3 *(after confirmation)* Create the ruleset `main`. Verify: `gh api repos/dmarcelino/tabby-browser-picker/rules/branches/main` lists `deletion`, `non_fast_forward` and `required_status_checks` with the three `Check (...)` contexts, and the ruleset shows enforcement `active` with the admin bypass.
+  - Note: 2026-12-16: read back from GitHub, active, with the three rules, the three required checks and the admin bypass.
+- [x] 5.4 *(after confirmation)* Create the ruleset `Release tags`. Verify: `gh api repos/dmarcelino/tabby-browser-picker/rulesets` lists it with target `tag` and enforcement `active`, and its conditions include `refs/tags/v*`.
+  - Note: 2026-12-16: read back from GitHub, active for `refs/tags/v*`, with the rules `update` and `deletion`.
+- [x] 5.5 *(after confirmation)* Create the environment `npm` and its tag policy. Verify: `gh api repos/dmarcelino/tabby-browser-picker/environments/npm/deployment-branch-policies` lists one policy, `v*` of type `tag`, and the environment has no reviewers and no secrets.
+  - Note: 2026-12-16: read back from GitHub, one policy, `v*` of type `tag`, no reviewers, and no secrets after task 6.4.
+- [x] 5.6 *(after confirmation)* Turn on delete branch on merge. Verify: the repo reports `delete_branch_on_merge: true`.
+  - Note: 2026-12-16: read back from GitHub, on.
+- [x] 5.7 *(after confirmation)* Only after task 4.3: turn on Dependabot security updates. Verify:
   - `.github/dependabot.yml` is on `main` (`gh api repos/dmarcelino/tabby-browser-picker/contents/.github/dependabot.yml`) before the call;
   - `automated-security-fixes` reports `enabled: true`;
   - no pull request bumps an ignored package. If one appears, close it with `@dependabot ignore this dependency` after the maintainer agrees, and note it here.
-- [ ] 5.8 Compare the settings with tabby-tomux: run the same read-only `gh api` calls on both repos (repo `security_and_analysis`, rulesets with their rules, environments, `actions/permissions/workflow`, `code-scanning/default-setup`). Verify: they differ only in names and ids; list any other difference in this task.
+  - Note: 2026-12-16: read back from GitHub, on, and `.github/dependabot.yml` is on `main`. The only pull request from Dependabot so far bumps `actions/setup-node`, which is not ignored.
+- [x] 5.8 Compare the settings with tabby-tomux: run the same read-only `gh api` calls on both repos (repo `security_and_analysis`, rulesets with their rules, environments, `actions/permissions/workflow`, `code-scanning/default-setup`). Verify: they differ only in names and ids; list any other difference in this task.
+  - Note: 2026-12-16: the same calls on both repos, plus `automated-security-fixes` and the merge settings, show no difference.
 
 ## 6. First release: 0.1.0
 
-- [ ] 6.1 Run the gate, immediately before tagging. Verify, all on the `main` commit to be tagged:
+- [x] 6.1 Run the gate, immediately before tagging. Verify, all on the `main` commit to be tagged:
   - `ci.yml` passed on it;
   - `package.json` has version `0.1.0`, and `npm view tabby-browser-picker` still returns 404;
   - `curl -sSI` on the `homepage` URL answers `200` over https. If it doesn't, stop and ask the maintainer: wait for the website, or change `homepage` to `https://github.com/dmarcelino/tabby-browser-picker#readme` through a pull request first;
   - the `Release tags` ruleset is active and the `npm` environment allows only `v*` tags (tasks 5.4, 5.5).
-- [ ] 6.2 *(maintainer)* Create the bootstrap token on npmjs.com as in `doc/RELEASING.md` and store it with `gh secret set NPM_TOKEN --env npm`, pasting it at the prompt. Verify: `gh secret list --env npm` lists `NPM_TOKEN`. The token is never pasted into the conversation.
-- [ ] 6.3 *(after confirmation)* Tag the gated commit and push the tag: `git tag v0.1.0 <commit>`, `git push origin v0.1.0`. Verify: the Release run starts, and `verify` and `publish` pass (`gh run watch`). If one fails, follow "When something fails" in `doc/RELEASING.md` and don't re-run `publish` after it succeeded.
-- [ ] 6.4 *(maintainer)* As soon as `publish` has passed: `gh secret delete NPM_TOKEN --env npm`, then revoke the token on npmjs.com. Verify: `gh secret list --env npm` lists nothing, and the maintainer confirms the token is gone from npmjs.com's list.
-- [ ] 6.5 Check the release. Verify:
+  - Note: 2026-12-16: all passed on `a305a09`, immediately before tagging.
+- [x] 6.2 *(maintainer)* Create the bootstrap token on npmjs.com as in `doc/RELEASING.md` and store it with `gh secret set NPM_TOKEN --env npm`, pasting it at the prompt. Verify: `gh secret list --env npm` lists `NPM_TOKEN`. The token is never pasted into the conversation.
+  - Note: 2026-12-16: done by the maintainer. The secret was listed before tagging.
+- [x] 6.3 *(after confirmation)* Tag the gated commit and push the tag: `git tag v0.1.0 <commit>`, `git push origin v0.1.0`. Verify: the Release run starts, and `verify` and `publish` pass (`gh run watch`). If one fails, follow "When something fails" in `doc/RELEASING.md` and don't re-run `publish` after it succeeded.
+  - Note: 2026-12-16: `v0.1.0` tagged on `a305a09`. `verify`, `publish` and `github-release` passed.
+- [x] 6.4 *(maintainer)* As soon as `publish` has passed: `gh secret delete NPM_TOKEN --env npm`, then revoke the token on npmjs.com. Verify: `gh secret list --env npm` lists nothing, and the maintainer confirms the token is gone from npmjs.com's list.
+  - Note: 2026-12-16: the environment has no secrets. The maintainer confirmed that the token was deleted on npmjs.com.
+- [x] 6.5 Check the release. Verify:
   - `npm view tabby-browser-picker version` prints `0.1.0` (it can show `0.0.0-stage` for a few minutes);
   - `npm view tabby-browser-picker@0.1.0 dist.attestations.provenance` shows a provenance statement, and the version's npmjs.com page points to `dmarcelino/tabby-browser-picker`, `release.yml` and the tagged commit;
   - `gh release view v0.1.0` shows the GitHub Release with generated notes;
   - pushing a moved tag is refused: `gh api repos/dmarcelino/tabby-browser-picker/rules/tags/v0.1.0` (URL-encoded as needed) lists `update` and `deletion`. Don't test it by actually moving the tag.
-- [ ] 6.6 *(maintainer)* In Tabby, Settings → Plugins: search `tabby-browser-picker`, install it, restart, and check `log.txt` for `browser-picker plugin loaded v0.1.0` and that a right-click on a link lists the browsers. Remove a linked development copy first. Then record in `doc/TESTING.md`: date, OS, Tabby version, the result, and how long it took until the plugin was listed, marked as reported by the maintainer. Verify: the entry exists. If the plugin isn't listed yet, record that instead and check again later.
+  - Note: 2026-12-16: version, provenance (repo, `release.yml`, `v0.1.0`, `a305a09`) and GitHub Release are as expected. The `rules/tags` call answers 404, so the `Release tags` ruleset itself was read instead: active for `refs/tags/v*`, with `update` and `deletion`.
+- [x] 6.6 *(maintainer)* In Tabby, Settings → Plugins: search `tabby-browser-picker`, install it, restart, and check `log.txt` for `browser-picker plugin loaded v0.1.0` and that a right-click on a link lists the browsers. Remove a linked development copy first. Then record in `doc/TESTING.md`: date, OS, Tabby version, the result, and how long it took until the plugin was listed, marked as reported by the maintainer. Verify: the entry exists. If the plugin isn't listed yet, record that instead and check again later.
+  - Note: 2026-12-16: reported by the maintainer and recorded in `doc/TESTING.md`. `log.txt` was not looked at; the browsers in the menu show that the plugin loaded.
 
 ## Workflow follow-up
 
