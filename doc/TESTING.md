@@ -7,7 +7,7 @@ Unit tests (`npm test`) cover the logic with fakes. This file records what was c
 | Platform | Tabby | Result |
 |---|---|---|
 | macOS (Apple silicon) | v1.0.238 (xterm 5.5) | Tested on 2026-12-15, see below. All checked scenarios passed. After the plugin was renamed, loading, the settings page and the menu for a plain URL were checked again. |
-| Windows | v1.0.238 | Checked by hand by the maintainer. The results per scenario are not recorded in this file. |
+| Windows | v1.0.238 | Checked by hand by the maintainer. The results per scenario are not recorded in this file. On 2026-12-16, 0.1.0 was installed from npm through Tabby and opened a link, see [below](#windows-tabby-v10238-2026-12-16-010-installed-from-npm). |
 | Linux | v1.0.238 | **Not tested.** This includes Linux detection against real desktop entries, and Flatpak or Snap browsers. |
 | any | master (xterm 6, command-based menus) | **Not tested.** How master lays out the plugin's entries (a separator above and below them, none between them) comes from reading Tabby's source, not from running it. |
 
@@ -182,3 +182,18 @@ Program: `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`. A pass 
 - The script's simulated hover was unreliable: xterm sometimes reported no hovered link for the same mouse position, mostly after switching tabs, and the script retried. Whether this also happens with a hand-held mouse was not checked. The README describes the related limit ("A link that has only just appeared").
 - A terminal tab that Tabby restored at start, and that had not been shown yet, had no `_core.linkifier`. A tab that is not shown can't be right-clicked, so this did not reach the plugin.
 - After the run, the test entries were removed again through the settings page. The run left the plugin's section, empty, in Tabby's config, and the link to this checkout in Tabby's plugins folder.
+
+## Windows, Tabby v1.0.238, 2026-12-16: 0.1.0 installed from npm
+
+Reported by the maintainer, who did this by hand in the released Tabby app. The plugin was installed from **Settings → Plugins**, not linked from a checkout.
+
+| Scenario | Result |
+|---|---|
+| Searching for the plugin in **Settings → Plugins** lists it | pass |
+| Installing it from there | pass |
+| Right-click on a link in a terminal: the menu lists the browsers | pass |
+| Choosing a browser opens the link | pass |
+
+How long it took to be listed: 0.1.0 was published at 08:06 UTC. A few minutes later npm's search did not list it yet. Within an hour it did, and the maintainer had installed it.
+
+What was not recorded: the Windows version, which browsers were listed and chosen, and the line in `log.txt`.
